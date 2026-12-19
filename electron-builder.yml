@@ -3,6 +3,7 @@ productName: StarPanel Bridge
 directories:
   output: dist
 asar: true
+afterPack: scripts/package-docs.cjs
 npmRebuild: false
 files:
   - desktop/**/*
@@ -15,6 +16,14 @@ files:
   - '!**/node_modules/**/test{,s}/**'
   - '!**/node_modules/**/examples/**'
 extraResources:
+  - from: README.md
+    to: README.md
+  - from: CONTRIBUTING.md
+    to: CONTRIBUTING.md
+  - from: CHANGELOG.md
+    to: CHANGELOG.md
+  - from: SECURITY.md
+    to: SECURITY.md
   - from: schema/live/sc_extrait.desc
     to: schema/telemetry.desc
   - from: schema/local.desc

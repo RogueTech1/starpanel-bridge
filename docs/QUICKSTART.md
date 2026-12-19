@@ -2,7 +2,7 @@
 
 ## Before installation
 
-Use Windows 10/11 x64, a supported Star Citizen build with its local telemetry service, a data-capable USB cable, and one of the exact [supported boards](HARDWARE.md). First try **Simulator** in the app if the game is unavailable; simulator values are clearly labeled and never send game commands.
+Use Windows 10/11 x64, a supported Star Citizen build with its local telemetry service, a tablet/second monitor or one of the exact [supported boards](HARDWARE.md). Physical boards also need a data-capable USB cable. Tablet and screen use does not require a board. First try **Simulator** in the app if the game is unavailable; simulator values are clearly labeled and never send game commands.
 
 The installer bundles firmware and programming tools. Obtain it from [official project releases](https://github.com/RogueTech1/starpanel-bridge/releases/latest). Install under your Windows user, then open StarPanel Bridge from the Start menu or desktop shortcut.
 

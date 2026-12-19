@@ -52,7 +52,7 @@ When the game is running, `--live-check` uses a separate profile and reads 30 fr
 
 To change firmware or independently validate a target compiler build, follow [Build all firmware](DEVELOPMENT.md#build-all-firmware). Build all intended targets before `npm run firmware:package`; PlatformIO can clean other environments after project configuration changes. Packaging then hashes the actual build outputs.
 
-There are eight ESP32 images and eight panel AVR images plus a master image. Several board menu entries share a deliberately compatible image; the 17 board/profile choices are not 17 separate firmware binaries. Keep exact chip, flash capacity, pin map and USB mode distinct. DCSBIOSKit masters use the separate master routing target; upload panel firmware only to the correct slave/programmer or standalone board.
+There are eight ESP32 images and eight panel AVR images plus a master image. Several board menu entries share a deliberately compatible image; menu variants are not distinct firmware binaries. Keep exact chip, flash capacity, pin map and USB mode distinct. DCSBIOSKit masters use the separate master routing target; upload panel firmware only to the correct slave/programmer or standalone board.
 
 The vendor library is pinned and the documented duplicate-definition patch is applied only to its build cache. Some upstream transitive metadata/tool behavior can change, so retain the resolved package list, source archive and image manifests when exact compiler inputs matter. Run `node scripts/verify-images.mjs` after packaging. Never turn off chip/signature/hash checks to make a mismatched build appear valid.
 

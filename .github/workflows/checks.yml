@@ -50,6 +50,7 @@ jobs:
       - run: node scripts/audit-public.mjs
       # Never let electron-builder publish implicitly in CI; promotion is a separate gate.
       - run: npm run dist
+      - run: node scripts/audit-package.mjs
       - shell: pwsh
         run: ./scripts/smoke-desktop.ps1 -Executable 'dist/win-unpacked/StarPanel Bridge.exe'
       # Install only on the disposable runner; workstation checks use isolated app smoke.
@@ -75,6 +76,7 @@ jobs:
         with:
           name: simulator-ui-validation
           path: |
+            validation/package-inventory.json
             validation/installer-lifecycle.json
             validation/verify.txt
             validation/desktop-error.txt

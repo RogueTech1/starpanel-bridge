@@ -2,6 +2,10 @@
 
 StarPanel 0.17 provides an adaptive tablet cockpit/personal interface in the installed Windows tray app. It combines live game information with two independently paged touch-control banks. The complete I/O lookup, raw telemetry and diagnostics remain in the desktop app. There are no developer/reference tabs in Tablet mode.
 
+![Tablet Instruments in Simulator mode](images/tablet-instruments.png)
+
+Actual checked app with synthetic readings; [capture provenance](images/provenance.json).
+
 ## Connect
 
 1. Put the PC and tablet on the same trusted Wi-Fi/LAN, outside guest-network isolation.

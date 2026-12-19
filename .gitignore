@@ -22,3 +22,6 @@ release/
 *.local.json
 schema/**/extraction.metadata.json
 schema/extraction.metadata.json
+
+# Local product-demo renders, narration and raw media stay out of source history.
+release-media/

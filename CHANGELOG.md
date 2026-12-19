@@ -2,6 +2,7 @@
 
 ## 0.17.0 — workbench, telemetry screens and release automation
 
+- Make README a user front door, index the guides, retain detailed support separately and inventory packaged content; preserve usable offline links and exact-commit source links.
 - Make desktop simulator controls read-only at both renderer and IPC boundaries; spectator sessions and replay remain command-free.
 - Default new installs to LIVE 5.0 while preserving an explicitly selected legacy schema.
 - Reorganize the PC app into a task-based sidebar with Overview, Game connection, Tablet cockpit and dedicated diagnostics. Keep QR setup prominent and errors visible.
