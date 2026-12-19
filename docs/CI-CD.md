@@ -1,6 +1,8 @@
 # CI/CD, installer releases and rollback
 
-GitHub Actions is the canonical build path. **Checks and Windows installer** runs on main pushes, pull requests and manual dispatch. It uses one Windows job to verify tests/docs/public data, scan full Git history for private data and secrets, audit dependencies, run the desktop simulator smoke, compile all eight ESP32 and nine AVR firmware profiles, package the NSIS setup EXE and smoke-test the packaged app.
+Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/Codex). Build evidence and the Actions summary include this credit.
+
+GitHub Actions is the canonical build path. **Checks and Windows installer** runs on main, develop and release/** pushes, pull requests and manual dispatch. It uses one Windows job to verify tests/docs/public data, scan full Git history for private data and secrets, audit dependencies, run the desktop simulator smoke, compile all eight ESP32 and nine AVR firmware profiles, package the NSIS setup EXE and smoke-test the packaged app.
 
 The disposable runner then silently installs the EXE, launches its installed executable in isolated simulator test mode, reinstalls the same version, verifies settings preservation, uninstalls and verifies settings remain. These tests are guarded to run only on GitHub Actions; do not run them on your daily workstation. Same-version reinstall is tested; cross-version upgrade is not yet validated. No real game or board is used. Tests include a synthetic stream replay through the bridge and HTTP screen API covering partial frames, ship/foot/EVA, stale subsystems, unavailable values and reconnect.
 
@@ -17,7 +19,7 @@ The **simulator-ui-validation** artifact holds synthetic screenshots, verificati
 
 ## Promote the same verified build
 
-The manual **Promote verified installer to draft release** workflow replaces the old independent rebuild workflow. Supply a successful canonical **main** run ID and its package version. It checks the run's repository, workflow, branch and success, downloads the existing artifact, verifies SHA256 and commit/version provenance, and attaches those exact files to a **draft** release. It does not rebuild. PR artifacts cannot be promoted. Write permission exists only in the promotion job.
+The manual **Promote verified installer to draft release** workflow replaces the old independent rebuild workflow. Supply a successful canonical **main or release/MAJOR.MINOR** run ID and its package version. It checks the run's repository, workflow, eligible branch and success, downloads the existing artifact, verifies SHA256 and commit/version provenance, and attaches those exact files to a **draft** release. It does not rebuild. PR artifacts cannot be promoted. Write permission exists only in the promotion job.
 
 Review the draft's EXE, checksum, provenance, validation and release notes before manually publishing. This task does not automatically push a version tag or publish a release. No code signing is configured: the installer is unsigned and Windows SmartScreen may require review. Release notes must tell users to download **StarPanel-Bridge-Setup-VERSION.exe** directly. Preserve license and credit resources.
 
@@ -36,3 +38,5 @@ Production dependencies must pass npm audit with no reported vulnerabilities. Bu
 ## Attribution
 
 Preserve THIRD-PARTY-NOTICES.md, LICENSE and licenses/ in source and installer resources. Reused code needs its upstream license and author attribution; inspiration-only references must accurately say no code/assets are bundled. See [credits](../THIRD-PARTY-NOTICES.md).
+
+See [branch strategy](BRANCHING.md) for integration, stabilization and merge-back. Develop builds produce test installers but cannot be promoted directly to a release.

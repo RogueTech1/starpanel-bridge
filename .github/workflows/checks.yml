@@ -1,8 +1,9 @@
 name: Checks and Windows installer
 on:
   push:
-    branches: [main]
+    branches: [main, develop, 'release/**']
   pull_request:
+    branches: [main, develop, 'release/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,6 +38,7 @@ jobs:
       - shell: pwsh
         run: ./scripts/smoke-desktop.ps1
       - uses: astral-sh/setup-uv@v5
+      # Rebuild every shipped target so the installer never depends on a developer cache.
       - name: Compile ESP32 firmware
         run: uv run --with platformio --with esptool==4.9.0 pio run -d firmware -e esp32s3 -e esp32 -e esp32c3 -e esp32s3-wifi -e esp32-wifi -e esp32c3-wifi -e esp32c3supermini -e esp32s2mini
       - name: Compile AVR firmware
@@ -48,6 +50,7 @@ jobs:
       - run: npm run dist
       - shell: pwsh
         run: ./scripts/smoke-desktop.ps1 -Executable 'dist/win-unpacked/StarPanel Bridge.exe'
+      # Install only on the disposable runner; workstation checks use isolated app smoke.
       - name: Install, launch, reinstall and uninstall on disposable runner
         shell: pwsh
         run: ./scripts/test-installer.ps1

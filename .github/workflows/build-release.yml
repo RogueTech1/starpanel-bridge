@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Successful canonical main build run ID
+        description: Successful canonical main or release branch build run ID
         required: true
       version:
         description: Package version to promote (without v)
@@ -27,7 +27,7 @@ jobs:
         run: |
           [[ "$BUILD_RUN" =~ ^[0-9]+$ ]] || exit 1
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > run.json
-          node -e 'const r=require("./run.json");if(r.path!==".github/workflows/checks.yml"||r.head_branch!=="main"||r.event==="pull_request"||r.conclusion!=="success"||r.head_repository.full_name!==process.env.GITHUB_REPOSITORY)throw Error("Requires successful canonical main build")'
+          node -e 'const r=require("./run.json");if(r.path!==".github/workflows/checks.yml"||!(r.head_branch==="main"||/^release\/\d+\.\d+$/.test(r.head_branch))||r.event==="pull_request"||r.conclusion!=="success"||r.head_repository.full_name!==process.env.GITHUB_REPOSITORY)throw Error("Requires successful canonical main or release branch build")'
       - uses: actions/download-artifact@v4
         with:
           name: StarPanel-Bridge-Windows
@@ -45,5 +45,5 @@ jobs:
           cd ..
           node -e 'const r=require("./run.json"),e=require("./release-artifacts/build-evidence.json");if(e.commit!==r.head_sha||e.version!==process.env.RELEASE_VERSION||!/^\d+\.\d+\.\d+$/.test(e.version))throw Error("Artifact provenance mismatch")'
           SHA=$(node -p 'require("./run.json").head_sha')
-          printf 'Verified build: https://github.com/%s/actions/runs/%s\nCommit: %s\n\nReview build-evidence.json and SHA256SUMS.txt. See docs/CI-CD.md for rollback. Installer is unsigned.\n' "$GITHUB_REPOSITORY" "$BUILD_RUN" "$SHA" > release-notes.txt
+          printf 'Verified build: https://github.com/%s/actions/runs/%s\nCommit: %s\n\nReview build-evidence.json and SHA256SUMS.txt. See docs/CI-CD.md for rollback. Download StarPanel-Bridge-Setup-VERSION.exe; no development tools required. Installer is unsigned; Windows SmartScreen may require review.\n\nProject lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/Codex).\n' "$GITHUB_REPOSITORY" "$BUILD_RUN" "$SHA" > release-notes.txt
           gh release create "v$RELEASE_VERSION" release-artifacts/* --draft --target "$SHA" --title "StarPanel Bridge v$RELEASE_VERSION" --notes-file release-notes.txt
