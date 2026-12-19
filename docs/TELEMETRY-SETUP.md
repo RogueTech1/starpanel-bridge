@@ -2,6 +2,16 @@
 
 This is StarPanel's own reproducible setup reference, checked against [SC Telemetry Deck's setup and API research](SC-TELEMETRY-DECK.md) on 26 November 2026. Commands below configure the game, not a board. Keep using the LIVE descriptor for LIVE; a newer PTU descriptor does not enable a disabled game service.
 
+## Current LIVE 5.0 Windows setup
+
+Open **Game connection → Game telemetry passphrase**, paste the value from Star Citizen's **Game Telemetry Passphrase** option, then choose **Save passphrase & reconnect**. The field clears after saving; the app only displays whether a value is saved. Use **Remove saved passphrase** for older game builds or to forget it.
+
+The desktop app encrypts the saved passphrase with Electron safeStorage (Windows DPAPI) in this Windows account's private application settings. It is not included in panel exports, board programming, snapshots, or example configurations. The game connection sends it as `authorization: Bearer <passphrase>` on the telemetry stream and both action RPCs. Authentication refusal displays a generic message. Keep the game API on loopback. An authenticated local test server verifies transport behavior; successful connection to a particular LIVE build still requires a runtime test.
+
+This release retains the existing LIVE 4.10.3 descriptor and its read-only action capability. Passphrase support enables authenticated readouts; it does not by itself claim the new LIVE 5.0 action schema has been validated.
+
+The dated PTU reports below preserve historical observations. Their statements about older StarPanel versions are not the current setup instructions.
+
 ## LIVE 4.10.3 on Windows
 
 1. Safely close Star Citizen and fully exit RSI Launcher, including its tray process.
@@ -38,7 +48,7 @@ The first setting enables telemetry on builds that start the service. Upstream r
 
 ## Prove each connection stage
 
-The client defaults to loopback port 2942. If the game is deliberately listening elsewhere (some community examples use 50051), set the matching port in **Diagnostics → Local game API endpoint**. This changes only the client and cannot restore a disabled service. See [community research](COMMUNITY-API-RESEARCH.md).
+The client defaults to loopback port 2942. If the game is deliberately listening elsewhere (some community examples use 50051), set the matching port in **Game connection → Advanced connection tools → Local game API endpoint**. This changes only the client and cannot restore a disabled service. See [community research](COMMUNITY-API-RESEARCH.md).
 
 In the channel's `Game.log`, look for the setting being read, registration of `sc.game.telemetry.v1.GameTelemetryService`, and the local listener at `127.0.0.1:2942`. After spawning, look for initialization of the local player's telemetry component. A player component initialization line alone does not prove the service registered.
 
@@ -105,14 +115,6 @@ StarPanel v0.10.0 does not yet send this passphrase metadata. Treat optional per
 
 StarPanel v0.10.0 still needs passphrase support and a reviewed action snapshot before claiming compatibility. Retrieve the passphrase from the game's options and keep it private. Do not assume the PTU changelist is the LIVE changelist or that all 191 listed actions succeed in every context. Production schema and firmware were not changed by this monitoring update.
 
-## StarPanel 0.10.1 passphrase setup
+## Tablet interface
 
-Open **Diagnostics → Game telemetry passphrase**, paste the value from Star Citizen's **Game Telemetry Passphrase** option, then choose **Save passphrase & reconnect**. The field clears after saving; the app only displays whether a value is saved. Use **Remove saved passphrase** for older game builds or to forget it.
-
-The desktop app encrypts the saved passphrase with Electron safeStorage (Windows DPAPI) in this Windows account's private application settings. It is not included in panel exports, board programming, snapshots, or example configurations. The game connection sends it as `authorization: Bearer <passphrase>` on the telemetry stream and both action RPCs. Authentication refusal displays a generic message. Keep the game API on loopback. An authenticated local test server verifies transport behavior; successful connection to a particular LIVE build still requires a runtime test.
-
-This release retains the existing LIVE 4.10.3 descriptor and its read-only action capability. Passphrase support enables authenticated readouts; it does not by itself claim the new LIVE 5.0 action schema has been validated.
-
-## StarPanel 0.11 tablet interface
-
-The 5.0 schema profile exposes the reviewed 174 game catalog entries plus computed readouts and discovers actions from the running game. Enable the local tablet server in Diagnostics for the [iPad cockpit interface](TABLET-INTERFACE.md). Authentication stays on the PC; tablet pairing uses a separate key.
+The 5.0 schema profile exposes the reviewed 174 game catalog entries plus computed readouts and discovers actions from the running game. Open Tablet cockpit and show a connection QR for the [iPad cockpit interface](TABLET-INTERFACE.md). Authentication stays on the PC; tablet pairing uses a separate key.

@@ -10,7 +10,7 @@ The installer bundles firmware and programming tools. Obtain it from [official p
 
 For manual commands, PTU `user.cfg` settings, listener checks and rollback, keep a copy of [Enable and verify game telemetry](TELEMETRY-SETUP.md). The [SC Telemetry Deck research](SC-TELEMETRY-DECK.md) distinguishes existing LIVE data from newer PTU definitions.
 
-Click **Enable telemetry startup setting** in the app. This writes the Windows user environment variable `GRPC_CLIENT_SERVER_ENABLED=true`. It does not inject into or modify the running game. After saving, safely close the game and completely exit RSI Launcher, including its tray process. Reopen the launcher and game. Enter a pilot seat.
+In **Game connection**, select the matching game version. For LIVE 5.0, save its Game Telemetry Passphrase from game options. For legacy startup setup, expand **Advanced connection tools** and click **Enable telemetry startup setting**. This writes the Windows user environment variable `GRPC_CLIENT_SERVER_ENABLED=true`. It does not inject into or modify the running game. After saving, safely close the game and completely exit RSI Launcher, including its tray process. Reopen the launcher and game. Enter a pilot seat.
 
 The app reconnects automatically to `127.0.0.1:2942`. **Receiving** means fresh frames, rather than a successful TCP probe alone. Character data may arrive before vehicle data. Use **Diagnostics** to inspect the decoded frame and log. Missing data displays as unavailable.
 
@@ -56,7 +56,7 @@ Choose a standalone Uno/Nano/Mega profile for independent USB boards, or a DCSBI
 
 Select the slave's programmer COM port, confirm replacement, and choose **Upload saved Arduino design**. The app writes and verifies the bundled firmware and EEPROM design. Arduino mapping changes require this upload again. No Arduino IDE is needed for this workflow.
 
-For standalone boards, connect their USB ports under **Panels & controls**, choosing **Standalone Arduino USB · 250000 baud**. Multiple standalone boards use separate COM ports. For vendor slaves, disconnect the programmer, connect the powered bus following the [vendor instructions](https://dcsbioskit.com/instructions/), and connect only the master's USB port to the app with **DCSBIOSKit Main / Master Controller** role at 250000 baud. Use its separate [master programming flow](DCSBIOSKIT.md) for routing firmware; never flash a slave image to it.
+For standalone boards, connect their USB ports under **Devices & controls**, choosing **Standalone Arduino USB · 250000 baud**. Multiple standalone boards use separate COM ports. For vendor slaves, disconnect the programmer, connect the powered bus following the [vendor instructions](https://dcsbioskit.com/instructions/), and connect only the master's USB port to the app with **DCSBIOSKit Main / Master Controller** role at 250000 baud. Use its separate [master programming flow](DCSBIOSKIT.md) for routing firmware; never flash a slave image to it.
 
 ## Controls and tray operation
 

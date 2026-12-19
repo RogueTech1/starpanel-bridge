@@ -1,13 +1,13 @@
 # Tablet cockpit interface
 
-StarPanel 0.15 provides an adaptive tablet cockpit/personal interface in the installed Windows tray app. It combines live game information with two independently paged touch-control banks. The complete I/O lookup, raw telemetry and diagnostics remain in the desktop app. There are no developer/reference tabs in Tablet mode.
+StarPanel 0.17 provides an adaptive tablet cockpit/personal interface in the installed Windows tray app. It combines live game information with two independently paged touch-control banks. The complete I/O lookup, raw telemetry and diagnostics remain in the desktop app. There are no developer/reference tabs in Tablet mode.
 
 ## Connect
 
 1. Put the PC and tablet on the same trusted Wi-Fi/LAN, outside guest-network isolation.
-2. In desktop **Diagnostics**, select the **Star Citizen 5.0** schema profile, save the game telemetry passphrase and confirm fresh telemetry.
-3. Enable **local tablet sharing**. Select your actual Ethernet/Wi-Fi address and click **Connect tablet · Show QR**.
-4. Scan with the tablet camera and open the link. Pairing is automatic, with no typed code. Each QR works once and expires after five minutes. Generate another for a second tablet. The manual alternative is `http://<PC-IP>:2944` plus the tablet pairing key from Diagnostics; this is not the game passphrase.
+2. In desktop **Game connection**, select the **Star Citizen 5.0** schema profile, save the game telemetry passphrase and confirm fresh telemetry.
+3. Open **Tablet cockpit**, select your actual Ethernet/Wi-Fi address and click **Show connection QR**. This enables local sharing if needed.
+4. Scan with the tablet camera and open the link. Pairing is automatic, with no typed code. Each QR works once and expires after five minutes. Generate another for a second tablet. The manual alternative is `http://<PC-IP>:2944` plus the tablet pairing key from Tablet cockpit’s manual pairing options; this is not the game passphrase.
 5. Leave **Auto manufacturer** selected. Landscape is recommended. Safari **Share → Add to Home Screen** can provide a standalone display.
 6. Live controls start enabled automatically on supported game profiles, including after app restart, reconnect and configuration changes. The desktop Live controls checkbox can pause them manually for the current connection. Pairing, panel selection and theme changes never send game commands. The tablet cannot change this setting.
 

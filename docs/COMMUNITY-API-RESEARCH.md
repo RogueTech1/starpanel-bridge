@@ -43,7 +43,7 @@ These are **StarPanel-computed outputs**, not five new CIG fields. Find them in 
 
 ## Configurable local API port
 
-Some projects configure **50051**, while our observed default is **2942**. In **Diagnostics → Local game API endpoint**, select the port where the game actually listens and save/reconnect. CLI: `--api-port 50051`. Address stays `127.0.0.1`; ESP32 Wi-Fi still uses the bridge's paired port 2943.
+Some projects configure **50051**, while our observed default is **2942**. In **Game connection → Advanced connection tools → Local game API endpoint**, select the port where the game actually listens and save/reconnect. CLI: `--api-port 50051`. Address stays `127.0.0.1`; ESP32 Wi-Fi still uses the bridge's paired port 2943.
 
 This changes only the client endpoint. It does not edit `user.cfg`, enable external binding, change stream timing or restore a missing service. Community recipes vary, including dotted/hyphenated setting spellings; they were not applied to the user's game. Use [activation and verification](TELEMETRY-SETUP.md), and verify fresh frames rather than relying on loaded definitions/TCP availability.
 

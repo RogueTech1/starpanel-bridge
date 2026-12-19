@@ -41,14 +41,14 @@ Choose the [exact model/pin/flash profile](docs/HARDWARE.md). Uno R4, Nano Every
 
 **Switch/button → slave → polled master → host → game:** each slave has an address and unique command aliases. The master polls slaves and returns their messages over USB. StarPanel applies the saved input mapping and control guards.
 
-The factory master already routes compatible traffic. If programming/restoring it, use **Panels & controls → DCSBIOSKit Main / Master Controller → Program DCSBIOSKit Master Controller**. The normal panel uploader stays blocked for designated master ports. Configure each slave separately through its programmer. See the [complete master/slave guide](docs/DCSBIOSKIT.md).
+The factory master already routes compatible traffic. If programming/restoring it, use **Devices & controls → DCSBIOSKit Main / Master Controller → Program DCSBIOSKit Master Controller**. The normal panel uploader stays blocked for designated master ports. Configure each slave separately through its programmer. See the [complete master/slave guide](docs/DCSBIOSKIT.md).
 
 Powered DCSBIOSKit RS485 is **not Ethernet**. Follow the [vendor instructions](https://dcsbioskit.com/instructions/): do not connect it to network equipment, change powered bus cables, or connect slave programmer/USB and powered bus simultaneously.
 
 ## First use
 
 1. Install the [latest release](https://github.com/RogueTech1/starpanel-bridge/releases/latest). The Windows build is unsigned; verify its published SHA-256.
-2. For LIVE 5.0, select its schema profile in Diagnostics and save the game telemetry passphrase from game options. Follow [telemetry setup](docs/TELEMETRY-SETUP.md) for your build. For legacy setup, click **Enable telemetry startup setting**. Safely close the game and fully exit RSI Launcher once, then reopen both to inherit the setting. Enter a pilot seat for ship data.
+2. For LIVE 5.0, select its schema profile in Game connection and save the game telemetry passphrase from game options. Follow [telemetry setup](docs/TELEMETRY-SETUP.md) for your build. For legacy setup, click **Enable telemetry startup setting**. Safely close the game and fully exit RSI Launcher once, then reopen both to inherit the setting. Enter a pilot seat for ship data.
 3. Design the panel and select the exact COM port. Confirm replacement and upload the matching firmware. ESP32 mapping changes use **Send interface to board**; AVR uploads include their design.
 4. For Wi-Fi, provision through USB or the first-start setup AP: `StarPanel-...`, password `StarPanel123`, **http://192.168.4.1/**. Supply your own private LAN credentials, PC address and pairing key locally.
 5. Verify outputs before enabling controls. Inputs use the game API only; LIVE 4.10.3 remains readout-only. Maintained switches require fresh feedback and recent physical positions.

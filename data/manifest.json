@@ -38,8 +38,8 @@
     },
     {
       "path": "data/scenarios/flight-foot-reconnect.ndjson",
-      "bytes": 1292,
-      "sha256": "0c6a5e4e673af96c3a3e49a6ac8af16393c4cdaa8623d51180b2112af012211b"
+      "bytes": 1291,
+      "sha256": "f5d8ed5b315af46aae5dd8068d0707c84d45575253da60b0307199819e1bbe52"
     },
     {
       "path": "data/research/sc-telemetry-deck-2026-11-26.json",
