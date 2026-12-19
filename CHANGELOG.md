@@ -2,6 +2,7 @@
 
 ## 0.17.0 — workbench, telemetry screens and release automation
 
+- Default new installs to LIVE 5.0 while preserving an explicitly selected legacy schema.
 - Reorganize the PC app into a task-based sidebar with Overview, Game connection, Tablet cockpit and dedicated diagnostics. Keep QR setup prominent and errors visible.
 - Add guided physical-panel starters with wiring/pin checks, synthetic previews and save-as-new designs; preserve advanced editing and separate physical input mappings.
 - Add original, read-only second-monitor screens with automatic Ship/Foot views, selectable received-data groups, saved layout preferences and fullscreen. Credit Citizen Telemetry as inspiration without copying its restricted source.

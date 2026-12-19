@@ -115,7 +115,8 @@ app.whenReady().then(async () => {
   const {describeOutput}=await import('../src/io-descriptions.mjs');
   const {assertApiAction}=await import('../src/api-only.mjs');
   ({SerialPort: ports} = await import('serialport'));
-  const profile5=settings.gameProfile==='5.0'||(settings.gameProfile===undefined&&Boolean(gamePassphrase));
+  // New installs target current LIVE; an explicitly saved legacy profile remains selectable.
+  const profile5=settings.gameProfile!=='4.10.3';
   const local = (profile5&&!smoke)?(app.isPackaged?path.join(process.resourcesPath,'schema/ptu.desc'):path.join(base,'schema/local.desc')): smoke ? (app.isPackaged ? path.join(process.resourcesPath,'schema/ptu.desc') : path.join(base,'schema/local.desc')) : (app.isPackaged ? path.join(process.resourcesPath, 'schema/telemetry.desc') : path.join(base, 'schema/live/sc_extrait.desc'));
   schema = loadSchema(fs.existsSync(local) ? local : path.join(base, 'vendor/sc-telemetry-deck/schema/sc_extrait.desc'));
   start(smoke||!liveCheck&&(process.argv.includes('--demo') || settings.demo === true));
@@ -134,7 +135,7 @@ app.whenReady().then(async () => {
   win.webContents.on('will-navigate', event => event.preventDefault());
   win.loadFile(path.join(__dirname, 'index.html'));
   ipcMain.handle('snapshot', () => ({...bridge.status(), raw: bridge.panel.frame, logs,apiEndpoint:localEndpoint(settings.telemetryPort??2942),
-    gameProfile:settings.gameProfile??(gamePassphrase?'5.0':'4.10.3'),tablet:{...tablet?.status(),enabled:settings.tabletEnabled===true},observation:bridge.observation(),gamePassphraseSaved:Boolean(gamePassphrase),flash:flashState,
+    gameProfile:settings.gameProfile??'5.0',tablet:{...tablet?.status(),enabled:settings.tabletEnabled===true},observation:bridge.observation(),gamePassphraseSaved:Boolean(gamePassphrase),flash:flashState,
     network: {...(network?.status() ?? {listening: false, port: 2943, clients: []}), enabled: settings.networkEnabled === true,
       addresses: Object.values(os.networkInterfaces()).flat().filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a.address).sort((a,b)=>Number(privateAddress(b))-Number(privateAddress(a)))}}));
   ipcMain.handle('network', async (_event, enabled) => {
