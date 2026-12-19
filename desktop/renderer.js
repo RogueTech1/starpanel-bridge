@@ -52,8 +52,8 @@ async function refresh() {
     $('homeGameState').classList.toggle('positive',!s.demo&&!p.stale);$('homeControlState').classList.toggle('positive',s.allowActions&&s.inputsSupported);$('homeTabletState').classList.toggle('positive',s.tablet.listening);
     $('homeGameState').textContent=s.demo?'Simulator':p.stale?'Waiting for game':'Connected';
     $('homeGameDetail').textContent=s.demo?'Preview panels with generated values.':'Star Citizen '+s.gameProfile+' · '+(p.stale?'No fresh telemetry':ship);
-    $('homeControlState').textContent=!s.inputsSupported?'Read-only':s.allowActions?'Enabled':'Paused';
-    $('homeControlDetail').textContent=!s.inputsSupported?'This game profile provides readouts only.':p.stale?'Commands wait for fresh game data.':s.actions.length+' API controls available.';
+    $('homeControlState').textContent=s.demo?'Read-only':!s.inputsSupported?'Read-only':s.allowActions?'Enabled':'Paused';
+    $('homeControlDetail').textContent=s.demo?'Simulator previews do not send commands.':!s.inputsSupported?'This game profile provides readouts only.':p.stale?'Commands wait for fresh game data.':s.actions.length+' API controls available.';
     $('homeTabletState').textContent=s.tablet.listening?'Ready to connect':'Not sharing';
     $('homeTabletDetail').textContent=s.tablet.listening?(s.tablet.paired||0)+' paired browser sessions.':'Show a QR to start your tablet cockpit.';
     const hardwareCount=s.devices.filter(d=>d.open).length+s.network.clients.length;
@@ -61,7 +61,7 @@ async function refresh() {
     $('homeHardwareDetail').textContent=s.devices.length?'USB boards and Wi-Fi panels.':'No USB boards connected. Tablet use works without hardware.';
     $('mappingNotice').classList.toggle('hidden',!s.disabledLegacyInputs?.length);$('mappingNotice').textContent=s.disabledLegacyInputs?.length?s.disabledLegacyInputs.length+' legacy input mappings are disabled. Replace them with API actions in the panel designer.':'';
     if(!$('raw').classList.contains('hidden'))$('connectionDetail').textContent=(s.demo?'SIMULATOR':'LIVE GAME')+' · '+s.gameProfile+' · '+s.actions.length+' advertised API actions\n'+(p.stale?'Stale telemetry':'Frame age: '+p.age_ms+' ms')+'\n'+(p.error||'USB and IP publishing at 5 Hz.');
-    $('arm').disabled=!s.inputsSupported;
+    $('arm').disabled=s.demo||!s.inputsSupported;
     $('status').classList.toggle('good', !p.stale); $('arm').checked = s.allowActions;
     $('values').replaceChildren();
     for (const [key, value] of Object.entries(p.values)) {
@@ -92,7 +92,7 @@ async function refresh() {
       $('controls').dataset.signature = signature; $('controls').replaceChildren();
       for (const [name, action] of Object.entries(s.config.buttons)) {
         const b = document.createElement('button'); b.textContent = name; b.title = action;
-        b.disabled = !!s.config.switches?.[name] || p.stale || !s.actions.includes(action) || (!s.demo && !s.allowActions);
+        b.disabled = !!s.config.switches?.[name] || p.stale || !s.actions.includes(action) || s.demo || !s.allowActions;
         b.onclick = handle(async () => {$('result').textContent = JSON.stringify(await window.bridge.press(name), null, 2);});
         $('controls').append(b);
       }

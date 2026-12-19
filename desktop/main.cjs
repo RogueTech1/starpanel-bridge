@@ -264,7 +264,7 @@ app.whenReady().then(async () => {
   });
   ipcMain.handle('input-reference',()=>JSON.parse(fs.readFileSync(path.join(__dirname,'assets/input-reference.json'))));
   ipcMain.handle('mode', (_event, demo) => {if (typeof demo !== 'boolean') throw Error('Invalid mode'); start(demo);});
-  ipcMain.handle('arm', (_event, enabled) => {if(flashing)throw Error('Controls are temporarily paused during firmware upload');if (typeof enabled !== 'boolean') throw Error('Invalid state');if(enabled&&!bridge.status().inputsSupported)throw Error('This game version exposes read-only telemetry');bridge.panel.allowActions = enabled;});
+  ipcMain.handle('arm', (_event, enabled) => {if(flashing)throw Error('Controls are temporarily paused during firmware upload');if (typeof enabled !== 'boolean') throw Error('Invalid state');if(enabled&&bridge.demo)throw Error('Simulator is read-only');if(enabled&&!bridge.status().inputsSupported)throw Error('This game version exposes read-only telemetry');bridge.panel.allowActions = enabled;});
   ipcMain.handle('device', async (_event, port, attach, protocol = 'json') => {
     if(flashing)throw Error('Wait for firmware upload to finish');
     if (typeof port !== 'string' || typeof attach !== 'boolean') throw Error('Invalid device');
@@ -281,7 +281,7 @@ app.whenReady().then(async () => {
     if(attach&&protocol==='dcsbios-master')settings.masterPorts=[...new Set([...(settings.masterPorts??[]),port])];
     saveSettings();
   });
-  ipcMain.handle('press', (_event, button) => {if (typeof button !== 'string') throw Error('Invalid button'); return bridge.press(button);});
+  ipcMain.handle('press', (_event, button) => {if (typeof button !== 'string') throw Error('Invalid button');if(bridge.demo)return{ok:false,message:'Simulator is read-only; no game commands were sent'};return bridge.press(button);});
   ipcMain.handle('save-config', (_event, text) => {
     if (typeof text !== 'string' || text.length > 32000) throw Error('Configuration too large');
     const config = JSON.parse(text);
@@ -420,8 +420,8 @@ app.whenReady().then(async () => {
         const tabletCheck=await display.webContents.executeJavaScript(`(async()=>{if(!document.getElementById('pair').classList.contains('hidden'))throw Error('Tablet did not reuse read-only session');const controls=[...document.querySelectorAll('[data-action]')];if(!controls.length||controls.some(b=>!b.disabled))throw Error('Simulator/display controls must be disabled');document.getElementById('theme').value='rsi';document.getElementById('theme').dispatchEvent(new Event('change'));if(document.body.dataset.theme!=='rsi')throw Error('Theme selection failed');return{disabledControls:controls.length,themeOptions:document.getElementById('theme').options.length};})()`);
         await display.webContents.executeJavaScript(`document.getElementById('showInstruments').click();if(document.getElementById('flight').dataset.page!=='instruments'||!document.querySelectorAll('.tablet-instrument-grid [data-readout]').length)throw Error('Tablet instrument page missing');document.getElementById('instrumentColumns').value='1';document.getElementById('instrumentColumns').dispatchEvent(new Event('change'));if(document.getElementById('flight').dataset.columns!=='1')throw Error('Tablet instrument customization failed');`);fs.writeFileSync(path.join(out,'desktop-tablet-instruments.png'),(await display.webContents.capturePage()).toPNG());await display.webContents.executeJavaScript(`document.getElementById('showCockpit').click();if(document.getElementById('flight').dataset.page!=='cockpit')throw Error('Cockpit return failed');`);
         if(tabletCheck.themeOptions<10)throw Error('Manufacturer choices missing');display.setSize(1024,768);await new Promise(resolve=>setTimeout(resolve,150));fs.writeFileSync(path.join(out,'desktop-tablet-cockpit.png'),(await display.webContents.capturePage()).toPNG());display.setMinimumSize(390,480);display.setSize(600,900);await new Promise(resolve=>setTimeout(resolve,150));const fits=await display.webContents.executeJavaScript('document.documentElement.scrollWidth<=innerWidth');if(!fits)throw Error('Tablet has horizontal overflow at 600px');fs.writeFileSync(path.join(out,'desktop-tablet-narrow.png'),(await display.webContents.capturePage()).toPNG());display.close();result.screenCheck=screenCheck;result.tabletCheck=tabletCheck;
-        if(smokeActionCalls!==1)throw Error('Layout, guided preview or read-only view sent an unexpected command');result.nativeActionCalls=smokeActionCalls;
-        if (!result.ack.ok || result.before.stale || result.after.values.gear !== 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED' || result.cards !== 8) throw Error(JSON.stringify(result));
+        if(smokeActionCalls!==0)throw Error('Layout, guided preview or read-only view sent an unexpected command');result.nativeActionCalls=smokeActionCalls;
+        if (result.ack.ok || result.before.stale || result.after.values.gear !== 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED' || result.cards !== 8) throw Error(JSON.stringify(result));
         win.show(); win.close();
         const trayChecks = {created: !tray.isDestroyed(), closeHides: !win.isDestroyed() && !win.isVisible(), bridgeContinues: bridge.running};
         trayMenu.items.find(item => item.label === 'Open StarPanel Bridge').click();
