@@ -36,6 +36,8 @@ Use synthetic fixtures and simulation; do not reopen the game for these checks. 
 
 ## First verified installer checkpoint
 
+Release baseline revalidation 50464123765 exposed the NSIS temporary-launcher wait problem: app launch passed but payload removal did not complete within the old check. The develop follow-up uses the documented controlled-copy pattern to obtain the actual uninstall exit code, records remaining test processes and retains strict payload/settings checks. Release promotion waits for that fix to pass.
+
 Develop commit [d564d55](https://github.com/RogueTech1/starpanel-bridge/commit/d564d55fc419f02118fb6e91b87f523cd4d4c13e) passed [canonical run 50462709899](https://github.com/RogueTech1/starpanel-bridge/actions/runs/50462709899): 73 tests, all 17 firmware builds, source/packaged/installed entry-point smoke, silent install/reinstall/uninstall and settings preservation. Simulator/view-edit smoke recorded zero command calls. Cross-version upgrade remains unverified.
 
 The [downloaded installer artifact](https://github.com/RogueTech1/starpanel-bridge/actions/runs/50462709899/artifacts/17299778893) was checked locally against SHA256SUMS.txt. Setup EXE SHA256: `4ea0fa6aa9fa0736be5b94dedee40daf1d6d3b5580c304f95c1bcc4eee656bce`. Its evidence includes the exact RogueTech1/GPT credit. This verified candidate was cut to release/0.17; [release revalidation run 50464123765](https://github.com/RogueTech1/starpanel-bridge/actions/runs/50464123765) is separate.

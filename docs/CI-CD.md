@@ -8,6 +8,8 @@ The disposable runner then silently installs the EXE, launches its installed exe
 
 ## Build downloads and evidence
 
+CI uses the [documented NSIS controlled temporary-copy pattern](https://nsis.sourceforge.io/Docs/AppendixD.html) with `_?=` to wait for the actual uninstall result rather than only its launcher. Payload removal and settings preservation remain mandatory; the test does not manually delete installed payloads to hide a failure.
+
 Open a successful [Actions run](https://github.com/RogueTech1/starpanel-bridge/actions/workflows/checks.yml). Its **StarPanel-Bridge-Windows** artifact contains:
 
 - StarPanel-Bridge-Setup-VERSION.exe: the Windows installer; end users need no Node, Git, terminal or development tools.
