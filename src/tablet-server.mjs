@@ -18,7 +18,13 @@ export class TabletServer {
   const host=q.headers.host||'';if(!/^(localhost|127\.0\.0\.1|\d{1,3}(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?$/.test(host))return this.json(s,403,{error:'Use the PC IP address'});
   const origin=q.headers.origin;if(origin&&origin!=='http://'+host)return this.json(s,403,{error:'Origin refused'});
   const url=new URL(q.url,'http://'+host);
-  const assets={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/cockpit.js':['cockpit.js','text/javascript'],'/radar.js':['radar.js','text/javascript'],'/screen':['display.html','text/html'],'/display.js':['display.js','text/javascript'],'/display-model.js':['display-model.js','text/javascript'],'/tablet-layout.js':['tablet-layout.js','text/javascript'],'/alerts.js':['alerts.js','text/javascript'],'/alert-ui.js':['alert-ui.js','text/javascript'],'/display.css':['display.css','text/css'],'/style.css':['style.css','text/css']};
+  if(q.method==='GET'&&url.pathname==='/replay-fixture'){
+   // This is the curated public synthetic fixture, never a user recording path.
+   const source=new URL('../data/scenarios/gear-cycle.ndjson',import.meta.url);
+   const file=fs.existsSync(source)?source:process.resourcesPath+'/data/scenarios/gear-cycle.ndjson';
+   s.writeHead(200,{'Content-Type':'application/x-ndjson','Cache-Control':'no-store'});return s.end(fs.readFileSync(file));
+  }
+  const assets={'/':['index.html','text/html'],'/replay':['replay.html','text/html'],'/replay-ui.js':['replay-ui.js','text/javascript'],'/replay.css':['replay.css','text/css'],'/replay-timeline.mjs':['../replay-timeline.mjs','text/javascript'],'/recordings.mjs':['../recordings.mjs','text/javascript'],'/app.js':['app.js','text/javascript'],'/cockpit.js':['cockpit.js','text/javascript'],'/radar.js':['radar.js','text/javascript'],'/screen':['display.html','text/html'],'/display.js':['display.js','text/javascript'],'/display-model.js':['display-model.js','text/javascript'],'/tablet-layout.js':['tablet-layout.js','text/javascript'],'/alerts.js':['alerts.js','text/javascript'],'/alert-ui.js':['alert-ui.js','text/javascript'],'/display.css':['display.css','text/css'],'/style.css':['style.css','text/css']};
   if(q.method==='GET'&&assets[url.pathname]){const[f,type]=assets[url.pathname];s.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});return s.end(fs.readFileSync(fileURLToPath(new URL('./tablet/'+f,import.meta.url))));}
   if(q.method==='POST'&&url.pathname==='/api/pair'){
    const now=Date.now();for(const[id,v]of this.sessions)if(v.expires<now)this.sessions.delete(id);

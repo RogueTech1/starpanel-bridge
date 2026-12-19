@@ -1,6 +1,6 @@
 # Telemetry screens
 
-Open **Telemetry screens** in the PC sidebar, choose Automatic, Ship or Personal and click **Open telemetry screen**. Move the new window to another monitor. Choose **Fullscreen** (or F11 within that window). Repeat to open another window.
+Open **Telemetry screens** in the PC sidebar, choose Automatic, Ship or Personal and click **Open selected view**. Move the new window to another monitor. Choose **Fullscreen** (or F11 within that window). Repeat to open another window. Develop also offers **Local logbook / replay** in this selector; see its [separate guide](LOGBOOK-REPLAY.md).
 
 **Choose cards** enables groups of received readings. Select two, three or four columns. Card-group preferences are saved separately for ship and personal views on this PC; column count is shared. Windows share preferences on their next reload. These are grouped instrument cards, not a drag-and-drop dashboard editor.
 

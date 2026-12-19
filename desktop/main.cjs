@@ -34,13 +34,13 @@ let tablet,TabletServer,displayServer,displayStart;
 const displayWindows=new Set();
 async function openDisplay(view){
  if(displayWindows.size>=8)throw Error('Close an existing telemetry screen before opening another');
- if(!['auto','ship','foot'].includes(view))throw Error('Invalid screen view');
+ if(!['auto','ship','foot','replay'].includes(view))throw Error('Invalid screen view');
  if(!displayStart)displayStart=(async()=>{displayServer=new TabletServer({getBridge:()=>bridge,getCatalog:()=>catalog(schema),token:randomBytes(32).toString('hex'),host:'127.0.0.1',port:0,readOnlyOnly:true});await displayServer.start();})().catch(error=>{displayStart=null;throw error;});
  await displayStart;
  const screen=new BrowserWindow({width:1200,height:800,minWidth:640,minHeight:480,show:!smoke,title:'StarPanel Telemetry Screen',backgroundColor:'#101722',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,partition:smoke?'starpanel-display-smoke':'persist:starpanel-displays'}});
  displayWindows.add(screen);screen.setMenuBarVisibility(false);screen.on('closed',()=>displayWindows.delete(screen));screen.webContents.setWindowOpenHandler(()=>({action:'deny'}));screen.webContents.on('will-navigate',event=>event.preventDefault());
- const {invite}=displayServer.createInvite({readOnly:true});await screen.loadURL('http://127.0.0.1:'+displayServer.port+'/screen?view='+view+'#invite='+invite);
- return {readOnly:true,message:'Screen opened. Move it to another monitor and choose Fullscreen.'};
+ const {invite}=displayServer.createInvite({readOnly:true});await screen.loadURL('http://127.0.0.1:'+displayServer.port+(view==='replay'?'/replay':'/screen?view='+view+'#invite='+invite));
+ return {readOnly:true,message:view==='replay'?'Read-only logbook opened. Load an example or sanitized recording.':'Screen opened. Move it to another monitor and choose Fullscreen.'};
 }
 async function restartTablet(){tablet?.stop();tablet=null;if(!settings.tabletEnabled)return;tablet=new TabletServer({getBridge:()=>bridge,getCatalog:()=>catalog(schema),token:settings.tabletToken});try{await tablet.start();}catch{log({message:'Tablet server could not start. Port 2944 may be in use.'});}}
 let networkGeneration = 0, networkTask = Promise.resolve();
@@ -319,6 +319,7 @@ app.whenReady().then(async () => {
     win.webContents.once('did-finish-load', async () => {
       win.show();
       const out = app.isPackaged ? path.join(userDir, 'validation') : path.join(base, 'validation'); fs.mkdirSync(out, {recursive: true});
+      fs.rmSync(path.join(out,'desktop-error.txt'),{force:true});
       try {
         const errors = [];
         win.webContents.on('console-message', event => {if (/Error|Uncaught/.test(event.message)) errors.push(event.message);});
@@ -447,7 +448,29 @@ app.whenReady().then(async () => {
         tabletCheck.alerts={persisted:true,threshold:true,simulationLabeled:true,modeGuard:true,disconnectPaused:true,recovered:true,disabled:true};
         await display.webContents.executeJavaScript(`document.getElementById('showCockpit').click();`);
         if(tabletCheck.themeOptions<10)throw Error('Manufacturer choices missing');display.setSize(1024,768);await new Promise(resolve=>setTimeout(resolve,150));fs.writeFileSync(path.join(out,'desktop-tablet-cockpit.png'),(await display.webContents.capturePage()).toPNG());display.setSize(600,900);await new Promise(resolve=>setTimeout(resolve,150));const fits=await display.webContents.executeJavaScript('document.documentElement.scrollWidth<=innerWidth');if(!fits)throw Error('Tablet has horizontal overflow at 600px');fs.writeFileSync(path.join(out,'desktop-tablet-narrow.png'),(await display.webContents.capturePage()).toPNG());display.close();result.screenCheck=screenCheck;result.tabletCheck=tabletCheck;
-        if(smokeActionCalls!==0)throw Error('Layout, guided preview or read-only view sent an unexpected command');result.nativeActionCalls=smokeActionCalls;
+        await win.webContents.executeJavaScript(`document.querySelector('nav [data-tab="screens"]').click();document.getElementById('displayView').value='replay';document.getElementById('openDisplay').click();`);
+        await new Promise(resolve=>setTimeout(resolve,900));const replayWindow=[...displayWindows].at(-1);if(!replayWindow)throw Error('Replay entry point did not open');
+        const replayEval=async code=>{const failure=await replayWindow.webContents.executeJavaScript(`(async()=>{try{${code};return null;}catch(error){return error.message;}})()`);if(failure)throw Error('Replay UI: '+failure);};
+        const waitReplay=async predicate=>{for(let i=0;i<100;i++){if(await replayWindow.webContents.executeJavaScript(predicate))return;await new Promise(resolve=>setTimeout(resolve,50));}throw Error('Replay UI readiness timed out');};
+        await waitReplay(`document.readyState==='complete'&&document.querySelector('#replayLibrary li')!==null`);
+        await replayEval(`if(!document.getElementById('playReplay').disabled)throw Error('Replay empty state missing');document.getElementById('loadExample').click();`);
+        await waitReplay(`document.getElementById('replaySource').textContent.includes('SYNTHETIC')`);
+        await replayEval(`if(!document.getElementById('replaySource').textContent.includes('SYNTHETIC'))throw Error('Replay source not labeled');const seek=document.getElementById('replaySeek');seek.value='1000';seek.dispatchEvent(new Event('input'));if(!document.getElementById('replayReadings').textContent.includes('RETRACTING'))throw Error('Seek did not render recorded gear');document.getElementById('playReplay').click();`);
+        await new Promise(resolve=>setTimeout(resolve,250));
+        await replayEval(`document.getElementById('playReplay').click();if(Number(document.getElementById('replaySeek').value)<=1000||document.getElementById('playReplay').textContent!=='Play')throw Error('Play/pause failed');document.getElementById('restartReplay').click();if(document.getElementById('replaySeek').value!=='0')throw Error('Restart failed');const seek=document.getElementById('replaySeek');seek.value='8501';seek.dispatchEvent(new Event('input'));if(!document.getElementById('replayStatus').textContent.includes('gap')||document.querySelectorAll('#replayReadings article').length)throw Error('Replay gap retained stale readings');document.getElementById('saveReplay').click();`);
+        replayWindow.reload();await new Promise(resolve=>setTimeout(resolve,200));await waitReplay(`document.querySelectorAll('#replayLibrary button').length===2`);
+        await replayEval(`const buttons=document.querySelectorAll('#replayLibrary button');if(buttons.length!==2)throw Error('Saved logbook not restored');buttons[0].click();if(!document.getElementById('replaySource').textContent.includes('Saved sanitized'))throw Error('Saved replay did not load');`);
+        const exportPath=path.join(out,'replay-export.ndjson');fs.rmSync(exportPath,{force:true});
+        const exported=new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Replay export timed out')),5000);replayWindow.webContents.session.once('will-download',(_event,item)=>{item.setSavePath(exportPath);item.once('done',(_event,state)=>{clearTimeout(timeout);state==='completed'?resolve():reject(Error('Replay export failed'));});});});
+        await replayEval(`document.getElementById('exportReplay').click();`);await exported;
+        const exportedRows=fs.readFileSync(exportPath,'utf8').trim().split('\n').map(JSON.parse);if(exportedRows.length!==6||exportedRows.at(-1).offset_ms!==8501)throw Error('Replay export content mismatch');
+        await replayEval(`const transfer=new DataTransfer();transfer.items.add(new File(['invalid json'],'invalid.ndjson'));document.getElementById('replayFile').files=transfer.files;document.getElementById('replayFile').dispatchEvent(new Event('change'));`);
+        await new Promise(resolve=>setTimeout(resolve,100));
+        await replayEval(`if(!document.getElementById('replayError').textContent.includes('Invalid'))throw Error('Import error not visible');document.querySelectorAll('#replayLibrary button')[1].click();if(document.querySelectorAll('#replayLibrary button').length)throw Error('Delete saved replay failed');if(document.querySelectorAll('[data-action]').length)throw Error('Replay contains game controls');document.getElementById('loadExample').click();`);
+        await new Promise(resolve=>setTimeout(resolve,200));replayWindow.setMinimumSize(390,480);replayWindow.setSize(600,900);await new Promise(resolve=>setTimeout(resolve,150));
+        if(!await replayWindow.webContents.executeJavaScript('document.documentElement.scrollWidth<=innerWidth'))throw Error('Replay overflows tablet');fs.writeFileSync(path.join(out,'desktop-replay.png'),(await replayWindow.webContents.capturePage()).toPNG());replayWindow.close();
+        result.replayCheck={entryPoint:true,synthetic:true,seek:true,playPause:true,restart:true,gaps:true,savedReload:true,export:true,delete:true,importError:true,readOnly:true};
+        if(smokeActionCalls!==0)throw Error('Layout, guided preview, replay or read-only view sent an unexpected command');result.nativeActionCalls=smokeActionCalls;
         if (result.ack.ok || result.before.stale || result.after.values.gear !== 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED' || result.cards !== 8) throw Error(JSON.stringify(result));
         win.show(); win.close();
         const trayChecks = {created: !tray.isDestroyed(), closeHides: !win.isDestroyed() && !win.isVisible(), bridgeContinues: bridge.running};

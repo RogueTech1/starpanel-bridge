@@ -7,6 +7,7 @@
 - [Install and connect](QUICKSTART.md), [LIVE version/passphrase setup](TELEMETRY-SETUP.md), [PC navigation](PC-INTERFACE.md).
 - [Tablet Cockpit / Instruments and QR pairing](TABLET-INTERFACE.md), [second-monitor screens](TELEMETRY-SCREENS.md), [refueling API scope](REFUELING.md).
 - [Find inputs, outputs and expected states](IO-REFERENCE.md).
+- [Local logbook and read-only replay](LOGBOOK-REPLAY.md) (development branch).
 
 ## Build a panel
 

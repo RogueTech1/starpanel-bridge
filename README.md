@@ -29,7 +29,7 @@ Download **StarPanel-Bridge-Setup-VERSION.exe** for Windows x64. The installer i
 
 The app provides manufacturer-inspired cockpit banks, received game information, saved Ship/Foot instrument groups, automatic station switching, board templates, LED logic, maintained-switch mappings and separate master/slave workflows. Controls are available only through advertised native game actions with connection/freshness guards. Spectator sessions, simulator dashboards and replay do not dispatch game commands.
 
-[Validation scope](docs/VALIDATION.md) separates software, compiler, real-game and physical-board evidence. The [release checklist](docs/RELEASE-ACCEPTANCE.md) records current acceptance and gaps: full editable grids, configurable local alerts and a logbook UI remain future work. Read [complete support details](docs/PROJECT-OVERVIEW.md) before choosing hardware.
+[Validation scope](docs/VALIDATION.md) separates software, compiler, real-game and physical-board evidence. The [release checklist](docs/RELEASE-ACCEPTANCE.md) records current acceptance and gaps. Develop adds instrument ordering, local tablet alerts and a [read-only logbook/replay](docs/LOGBOOK-REPLAY.md); the preserved 0.17 installer/demo predates those extensions. Full grid/per-ship layout editing and live recording remain future work. Read [complete support details](docs/PROJECT-OVERVIEW.md) before choosing hardware.
 
 ![PC workbench in Simulator mode](docs/images/dashboard.png)
 
