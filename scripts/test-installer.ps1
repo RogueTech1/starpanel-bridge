@@ -2,7 +2,8 @@
 $ErrorActionPreference='Stop'
 if($env:GITHUB_ACTIONS -ne 'true' -or $env:CI -ne 'true'){throw 'Installer lifecycle tests run only on disposable GitHub Actions runners'}
 $taskRoot=Split-Path $PSScriptRoot -Parent
-$taskVersion=(Get-Content (Join-Path $taskRoot 'package.json') -Raw|ConvertFrom-Json).version
+$taskPackage=Get-Content (Join-Path $taskRoot 'package.json') -Raw|ConvertFrom-Json
+$taskVersion=$taskPackage.version
 $taskInstaller=Join-Path $taskRoot "dist/StarPanel-Bridge-Setup-$taskVersion.exe"
 $taskGuid=& node -e "const fs=require('fs'),yaml=require('js-yaml'),{UUID}=require('builder-util-runtime');const c=yaml.load(fs.readFileSync('electron-builder.yml','utf8'));console.log(UUID.v5(c.appId,UUID.parse('50e065bc-3134-11e6-9bab-38c9862bdaf3')));"
 if($LASTEXITCODE -ne 0 -or $taskGuid -notmatch '^[a-f0-9-]{36}$'){throw 'Could not identify installer registry key'}
@@ -26,7 +27,8 @@ function Install-TestBuild {
  if($taskProcess.ExitCode -ne 0){throw "Installer failed: $($taskProcess.ExitCode)"}
  $taskRegistered=(Get-ItemProperty -LiteralPath $taskRegistry -Name InstallLocation -ErrorAction Stop).InstallLocation
  $taskRegistered=[IO.Path]::GetFullPath($taskRegistered)
- if(!$taskRegistered.StartsWith($taskProgramsRoot,[StringComparison]::OrdinalIgnoreCase) -or (Split-Path $taskRegistered -Leaf) -ne 'StarPanel Bridge'){throw 'Registered install target escaped the expected runner user-program folder'}
+ # Electron Builder's one-click per-user folder uses package name, not display name.
+ if(!$taskRegistered.StartsWith($taskProgramsRoot,[StringComparison]::OrdinalIgnoreCase) -or (Split-Path $taskRegistered -Leaf) -ne $taskPackage.name){throw 'Registered install target escaped the expected runner user-program folder'}
  if($script:taskInstall -and $script:taskInstall -ne $taskRegistered){throw 'Reinstall unexpectedly changed the install folder'}
  $script:taskInstall=$taskRegistered
  Write-InstallerState 'installed'
