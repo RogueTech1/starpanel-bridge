@@ -1,0 +1,3 @@
+import {SCREEN_GROUPS} from './display-model.js';
+// Only local presentation preferences are persisted here, never commands or credentials.
+export function instrumentPreferences(saved){const defaults={columns:'2',hidden:{ship:['assists','performance'],foot:['performance']}};if(!saved||typeof saved!=='object')return defaults;return{columns:['1','2','3'].includes(saved.columns)?saved.columns:'2',hidden:Object.fromEntries(['ship','foot'].map(view=>[view,Array.isArray(saved.hidden?.[view])?[...new Set(saved.hidden[view].filter(id=>SCREEN_GROUPS.some(g=>g.id===id&&(g.domain===view||g.domain==='both'))))]:defaults.hidden[view]]))};}

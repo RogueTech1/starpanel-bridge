@@ -13,6 +13,14 @@ StarPanel 0.17 provides an adaptive tablet cockpit/personal interface in the ins
 
 Restarting the app or rotating its tablet pairing key revokes sessions; re-pair when prompted. Sessions last up to 12 hours. Refresh the tablet after installing an update.
 
+## Instruments and cockpit in one connection
+
+Use **Cockpit** for paired native API controls and **Instruments** for a customizable instrument page. Choose card groups and one, two or three columns under **Customize instruments**. Ship and on-foot/EVA group selections are saved separately in this browser and follow reported state automatically. Only received readings appear; stale values clear. Changing pages, groups, columns or theme sends no game commands and stops a local radar repeat schedule. The same pairing session is retained.
+
+Portrait and landscape layouts use touch targets of at least 44 pixels and visible keyboard focus. Manufacturer styling follows the ship unless manually selected. A spectator/display session remains read-only at the server even if it opens the cockpit URL; simulator controls are also disabled.
+
+This is an original grouped-card implementation, not upstream Citizen Telemetry code or a drag-and-drop grid editor. Alerts, a logbook UI and editable card positions are remaining feature work. Offline sanitized replay tools already exist separately.
+
 ## Operate the cockpit
 
 Select the left and right control banks independently. Each bank shows up to eight buttons per page; its arrows change only that bank. The selectors offer Landing & flight, Flight assists, Power & shields, Ship systems, Quantum & navigation, Refueling & docking, Operator modes, Gunnery & targeting, Mining, Salvage & tractor, Radar & scanning, Doors & crew, Emergency systems and **All cockpit controls**. Only panels containing advertised controls or populated readouts appear.

@@ -1,16 +1,18 @@
 # StarPanel Bridge
 
+Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/Codex).
+
 Build physical Star Citizen cockpit panels with an installed Windows tray app, configurable ESP32/Arduino firmware, and DCSBIOSKit master/slave support.
 
-[Download installer](https://github.com/RogueTech1/starpanel-bridge/releases/latest) · [Quick start](docs/QUICKSTART.md) · [Master/slave setup](docs/DCSBIOSKIT.md) · [Build from source](docs/REPRODUCING.md) · [Privacy audit](docs/PRIVACY-AUDIT.md)
+[Download installer](https://github.com/RogueTech1/starpanel-bridge/releases/latest) · [Quick start](docs/QUICKSTART.md) · [Master/slave setup](docs/DCSBIOSKIT.md) · [Build from source](docs/REPRODUCING.md) · [Privacy audit](docs/PRIVACY-AUDIT.md) · [Release checklist](docs/RELEASE-ACCEPTANCE.md)
 
 ## PC, tablet and second-monitor displays
 
-Use the task-based [PC workbench](docs/PC-INTERFACE.md) to connect the game, pair a tablet or build hardware. Open [read-only telemetry screens](docs/TELEMETRY-SCREENS.md) on another monitor with automatic Ship/Foot views, selectable card groups and fullscreen. See [CI/CD](docs/CI-CD.md) for checks and installer builds.
+Use the task-based [PC workbench](docs/PC-INTERFACE.md) to connect the game, pair a tablet or build hardware. Open [read-only telemetry screens](docs/TELEMETRY-SCREENS.md) on another monitor with automatic Ship/Foot views, selectable card groups and fullscreen. See [CI/CD](docs/CI-CD.md) for checks and installer builds, and [branches](docs/BRANCHING.md) for develop and release flow.
 
 ## Build a panel
 
-- Select a board, add buttons/maintained switches/readouts or an LED rule, and program it from the app.
+- Use [Guided start](docs/GUIDED-PANELS.md) to choose a board/starter, check wiring and preview synthetic values, or use the full editor for buttons, switches, readouts and LED logic.
 - Receive live instruments over USB, paired Wi-Fi TCP or a DCSBIOSKit RS485 master.
 - Map advertised API actions and telemetry-backed switches so the game can follow physical positions on action-capable builds.
 - Configure up to four ordered conditions for a WS2812 chain: color, pulse, strobe, solid light and stale-data shutdown.

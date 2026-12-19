@@ -5,6 +5,7 @@ const os = require('node:os');
 const {randomBytes} = require('node:crypto');
 const base = path.resolve(__dirname, '..');
 let win, bridge, schema, Game, loadSchema, Bridge, NetworkPanels, network, catalog, ports, validateProfile, compileProfile, flashFirmware, logs = [];
+let smokeActionCalls=0;
 let flashing=false, flashState={busy:false,log:[]},BOARDS,isAvr,ensureUniqueSlaveAddress,flashAvr,flashMaster,BIOS_FIELDS,localEndpoint;
 const smoke = process.argv.includes('--smoke-test');
 const liveCheck = process.argv.includes('--live-check');
@@ -85,6 +86,7 @@ function start(demo) {
   const game=demo?{close(){}}:new Game(schema,localEndpoint(settings.telemetryPort??2942),gamePassphrase);
   const allowActions=!demo&&!smoke&&!liveCheck&&game.supports('TriggerGameAction');
   bridge = new Bridge({config, game, demo, allowActions});
+  if(smoke){smokeActionCalls=0;const call=game.call.bind(game);game.call=(method,...args)=>{if(method==='TriggerGameAction')smokeActionCalls++;return call(method,...args);};}
   bridge.on('log', log);
   bridge.start();
   for (const port of settings.ports) {
@@ -116,7 +118,7 @@ app.whenReady().then(async () => {
   const profile5=settings.gameProfile==='5.0'||(settings.gameProfile===undefined&&Boolean(gamePassphrase));
   const local = (profile5&&!smoke)?(app.isPackaged?path.join(process.resourcesPath,'schema/ptu.desc'):path.join(base,'schema/local.desc')): smoke ? (app.isPackaged ? path.join(process.resourcesPath,'schema/ptu.desc') : path.join(base,'schema/local.desc')) : (app.isPackaged ? path.join(process.resourcesPath, 'schema/telemetry.desc') : path.join(base, 'schema/live/sc_extrait.desc'));
   schema = loadSchema(fs.existsSync(local) ? local : path.join(base, 'vendor/sc-telemetry-deck/schema/sc_extrait.desc'));
-  start(!liveCheck&&(process.argv.includes('--demo') || settings.demo === true));
+  start(smoke||!liveCheck&&(process.argv.includes('--demo') || settings.demo === true));
   await restartTablet();
   tray = new Tray(path.join(__dirname, 'assets/icon.ico'));
   tray.on('double-click', openWindow); tray.on('click', openWindow);
@@ -157,6 +159,8 @@ app.whenReady().then(async () => {
   ipcMain.handle('tablet-token',()=>settings.tabletToken);
   ipcMain.handle('tablet-reset',async()=>{settings.tabletToken=randomBytes(32).toString('hex');saveSettings();await restartTablet();return 'Pairing key rotated; existing tablet sessions revoked.';});
   ipcMain.handle('game-profile',(_event,value)=>{if(flashing)throw Error('Wait for upload');if(!['5.0','4.10.3'].includes(value))throw Error('Invalid schema profile');settings.gameProfile=value;const file=value==='5.0'?(app.isPackaged?path.join(process.resourcesPath,'schema/ptu.desc'):path.join(base,'schema/local.desc')):(app.isPackaged?path.join(process.resourcesPath,'schema/telemetry.desc'):path.join(base,'schema/live/sc_extrait.desc'));schema=loadSchema(file);saveSettings();start(bridge.demo);return 'Game schema changed; live controls enabled when supported.';});
+  const {guidedDesign,reviewDesign}=await import('../src/guided-panel.mjs');
+  ipcMain.handle('guided-preview',(_event,request)=>{if(!request||typeof request!=='object')throw Error('Choose a starter');const profile=request.profile??guidedDesign(request.board,request.template);if(JSON.stringify(profile).length>12000)throw Error('Design too large');return{profile,...reviewDesign(profile,new Set(catalog(schema).map(f=>f.path)),[...bridge.panel.actions])};});
   ipcMain.handle('panels',()=>panels);
   const {hardwareLibrary}=await import('../src/hardware-library.mjs');
   ipcMain.handle('hardware',()=>({boards:BOARDS,library:hardwareLibrary()}));
@@ -324,6 +328,7 @@ app.whenReady().then(async () => {
           document.querySelector('nav [data-tab="home"]').click();document.querySelector('#home [data-go="tablet"]').click();if(document.getElementById('tablet').classList.contains('hidden'))throw Error('Home tablet shortcut failed');
           if(document.getElementById('gamePassphrase').closest('.tab').id!=='game'||document.getElementById('tabletQrGenerate').closest('.tab').id!=='tablet')throw Error('Setup tools are not in dedicated pages');
           document.dispatchEvent(new KeyboardEvent('keydown',{key:'1',ctrlKey:true,bubbles:true}));if(document.getElementById('home').classList.contains('hidden'))throw Error('Workbench shortcut failed');
+          if(document.getElementById('homeNextAction').dataset.go!=='game')throw Error('Simulator next step should connect the game');
           const screenReply=await window.bridge.openDisplay('auto');if(!screenReply.readOnly)throw Error('Screen is not read-only');
           const before = await window.bridge.snapshot();
           const ack = await window.bridge.press('gear');
@@ -336,6 +341,7 @@ app.whenReady().then(async () => {
           const liveRows=document.querySelectorAll('#liveRows tr').length;
           if(liveRows<3)throw Error('Live Data view did not receive current telemetry');
           document.querySelector('[data-tab="editor"]').click();
+          document.getElementById('guidedTemplate').value='instruments';await document.getElementById('guidedPreview').onclick();if(!document.getElementById('guidedResult').textContent.includes('WIRING CHECK PASSED')||document.getElementById('guidedSave').disabled)throw Error('Guided preview failed');await document.getElementById('guidedSave').onclick();const guided=(await window.bridge.panels()).find(p=>p.name==='Guided instruments');if(guided?.components.length!==4)throw Error('Guided save failed');
           document.getElementById('newPanel').click();
           document.getElementById('panelName').value='Tray smoke panel';
           document.getElementById('addButton').click();
@@ -408,7 +414,12 @@ app.whenReady().then(async () => {
         const screenCheck=await display.webContents.executeJavaScript(`({cards:document.querySelectorAll('.display-card').length,status:document.getElementById('screenStatus').textContent,controls:document.querySelectorAll('[data-action]').length})`);
         await display.webContents.executeJavaScript(`document.getElementById('editScreen').click();if(document.getElementById('screenOptions').classList.contains('hidden')||!document.querySelectorAll('#screenChecks input').length)throw Error('Screen card options missing');document.getElementById('screenColumns').value='2';document.getElementById('screenColumns').dispatchEvent(new Event('change'));if(document.getElementById('screenGroups').dataset.columns!=='2')throw Error('Screen column selection failed');document.getElementById('screenColumns').value='3';document.getElementById('screenColumns').dispatchEvent(new Event('change'));document.getElementById('editScreen').click();`);
         if(!screenCheck.cards||screenCheck.status!=='SIMULATOR'||screenCheck.controls)throw Error('Telemetry screen rendering failed: '+JSON.stringify(screenCheck));
-        fs.writeFileSync(path.join(out,'desktop-screen.png'),(await display.webContents.capturePage()).toPNG());display.close();result.screenCheck=screenCheck;
+        fs.writeFileSync(path.join(out,'desktop-screen.png'),(await display.webContents.capturePage()).toPNG());
+        await display.loadURL('http://127.0.0.1:'+displayServer.port+'/');await new Promise(resolve=>setTimeout(resolve,900));
+        const tabletCheck=await display.webContents.executeJavaScript(`(async()=>{if(!document.getElementById('pair').classList.contains('hidden'))throw Error('Tablet did not reuse read-only session');const controls=[...document.querySelectorAll('[data-action]')];if(!controls.length||controls.some(b=>!b.disabled))throw Error('Simulator/display controls must be disabled');document.getElementById('theme').value='rsi';document.getElementById('theme').dispatchEvent(new Event('change'));if(document.body.dataset.theme!=='rsi')throw Error('Theme selection failed');return{disabledControls:controls.length,themeOptions:document.getElementById('theme').options.length};})()`);
+        await display.webContents.executeJavaScript(`document.getElementById('showInstruments').click();if(document.getElementById('flight').dataset.page!=='instruments'||!document.querySelectorAll('.tablet-instrument-grid [data-readout]').length)throw Error('Tablet instrument page missing');document.getElementById('instrumentColumns').value='1';document.getElementById('instrumentColumns').dispatchEvent(new Event('change'));if(document.getElementById('flight').dataset.columns!=='1')throw Error('Tablet instrument customization failed');`);fs.writeFileSync(path.join(out,'desktop-tablet-instruments.png'),(await display.webContents.capturePage()).toPNG());await display.webContents.executeJavaScript(`document.getElementById('showCockpit').click();if(document.getElementById('flight').dataset.page!=='cockpit')throw Error('Cockpit return failed');`);
+        if(tabletCheck.themeOptions<10)throw Error('Manufacturer choices missing');display.setSize(1024,768);await new Promise(resolve=>setTimeout(resolve,150));fs.writeFileSync(path.join(out,'desktop-tablet-cockpit.png'),(await display.webContents.capturePage()).toPNG());display.setMinimumSize(390,480);display.setSize(600,900);await new Promise(resolve=>setTimeout(resolve,150));const fits=await display.webContents.executeJavaScript('document.documentElement.scrollWidth<=innerWidth');if(!fits)throw Error('Tablet has horizontal overflow at 600px');fs.writeFileSync(path.join(out,'desktop-tablet-narrow.png'),(await display.webContents.capturePage()).toPNG());display.close();result.screenCheck=screenCheck;result.tabletCheck=tabletCheck;
+        if(smokeActionCalls!==1)throw Error('Layout, guided preview or read-only view sent an unexpected command');result.nativeActionCalls=smokeActionCalls;
         if (!result.ack.ok || result.before.stale || result.after.values.gear !== 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED' || result.cards !== 8) throw Error(JSON.stringify(result));
         win.show(); win.close();
         const trayChecks = {created: !tray.isDestroyed(), closeHides: !win.isDestroyed() && !win.isVisible(), bridgeContinues: bridge.running};

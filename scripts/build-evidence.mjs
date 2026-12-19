@@ -11,8 +11,11 @@ const installerLifecycle=JSON.parse(fs.readFileSync('validation/installer-lifecy
 if(!installerLifecycle.installedEntryPointSmoke||!installerLifecycle.silentUninstall||!installerLifecycle.settingsPreserved)throw Error('Installer lifecycle evidence missing');
 const firmware=fs.readdirSync('firmware-images').filter(f=>fs.existsSync('firmware-images/'+f+'/manifest.json')).map(profile=>({profile,...JSON.parse(fs.readFileSync('firmware-images/'+profile+'/manifest.json'))}));
 if(firmware.length!==17)throw Error('Expected 17 firmware profiles');
-const evidence={format:'starpanel-build-1',version,commit,run:process.env.GITHUB_RUN_ID??null,runAttempt:process.env.GITHUB_RUN_ATTEMPT??null,node:process.version,platform:process.platform,tests,installerLifecycle,packagedSmoke:{passed:true,screenCards:smoke.screenCheck.cards,trayChecks:smoke.trayChecks},firmware};
+const credits='Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/Codex).';
+const evidence={credits,format:'starpanel-build-1',version,commit,run:process.env.GITHUB_RUN_ID??null,runAttempt:process.env.GITHUB_RUN_ATTEMPT??null,node:process.version,platform:process.platform,tests,installerLifecycle,packagedSmoke:{passed:true,screenCards:smoke.screenCheck.cards,trayChecks:smoke.trayChecks},firmware};
 fs.writeFileSync('dist/build-evidence.json',JSON.stringify(evidence,null,2)+'\n');
 const names=[`StarPanel-Bridge-Setup-${version}.exe`,'firmware-images.zip','build-evidence.json'];
 fs.writeFileSync('dist/SHA256SUMS.txt',names.map(name=>createHash('sha256').update(fs.readFileSync('dist/'+name)).digest('hex')+'  '+name).join('\n')+'\n');
 console.log(`Recorded ${tests} tests, packaged smoke, ${firmware.length} firmware profiles and artifact checksums for ${commit}.`);
+
+if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`## StarPanel Bridge ${version}\n\n${credits}\n\nCommit: ${commit}\n\n${tests} tests passed; packaged and installed entry-point smoke passed; 17 firmware profiles compiled. Installer lifecycle and checksums are in the build artifact. Cross-version upgrade and physical hardware are not validated by CI.\n`);

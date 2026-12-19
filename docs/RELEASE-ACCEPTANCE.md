@@ -1,0 +1,33 @@
+# Release acceptance checklist — 0.17
+
+Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/Codex).
+
+This is a working acceptance record. A passing software or simulator check does not establish physical hardware or live-game acceptance. Ongoing work targets develop; only an exact green, release-ready develop commit may move to release/0.17. Main is left unchanged during development. Keep this checklist current at green CI checkpoints.
+
+| Requirement | Current state | Acceptance / evidence | Next action or blocker |
+| --- | --- | --- | --- |
+| Original feature-rich tablet | Cockpit banks, instruments, manufacturer styling, received readings and native API controls implemented independently | tablet/cockpit/display model tests; real served-app Electron smoke; screenshots desktop-tablet-cockpit.png, desktop-tablet-instruments.png | Editable card positions / full grid editor remain future work; no upstream source/assets copied |
+| Touch and keyboard navigation | Cockpit/Instruments pages, 44px targets, visible focus, manufacturer selector corrected | Served-app screenshots at 1024px and 600px; horizontal-overflow assertion | Physical iPad/Safari validation remains unverified |
+| Saved Ship/Foot layouts | Separate cockpit banks and instrument card-group preferences; automatic seat/on-foot/EVA switching | cockpit, tablet-layout, display and synthetic stream-replay tests; local preferences are presentation-only | Manual card placement and per-ship named layouts remain future work |
+| Alerts | Received annunciators and status warnings exist; stale values clear | Existing cockpit render and freshness tests | Configurable local alert rules / notification UX not implemented |
+| Logbook and replay | Sanitized offline recording/replay tools and synthetic scenarios tested | recordings.test.mjs and stream-replay.test.mjs | User-facing local logbook and replay timeline not implemented |
+| Two-way native telemetry | Explicit supported cockpit controls use authenticated native API actions; no key/mouse/controller/HID fallback | Tablet HTTP tests verify accepted native action, unavailable/paused/stale/hazard guards and command counts; API-only regression tests | Real-game acceptance after these changes remains unverified |
+| Read-only surfaces | Server-scoped spectator sessions reject direct actions; simulator tablet and replay cannot command the game | Read-only direct-request regression; stream replay records zero calls; app smoke checks disabled controls and exactly one explicit simulator test action across all UI edits | Keep simulator evidence distinct from live API operation |
+| Guided DIY panel building | Board/starter choice, wiring/pin checks, named mappings, synthetic preview, save-as-new and advanced editor retained | Guided tests cover all declared panel profiles, duplicate GPIO and unsupported actions; app smoke previews/saves a four-readout design | Physical wiring/board upload for this new workflow remains unverified |
+| First-run / connect / build journeys | State-aware Overview next step; separate Game, Tablet, Devices, Designer and advanced diagnostics | App smoke checks routes, keyboard shortcut, simulator guidance, QR/tool locations and guided save; desktop-home/game/tablet/designer screenshots | Fresh normal-user first install is checked in CI using isolated simulator entry point; no real game required |
+| Canonical build | One Actions path for main/develop/release and PRs; 8 ESP32 + 9 AVR targets, public-data/secret scans and installer packaging | build-evidence.json ties test count, firmware manifests, run and exact SHA to files | Final green develop and release runs must be recorded below |
+| Easy Windows installer | Versioned NSIS setup EXE; no development tools for users; silent install/launch/reinstall/uninstall gate on disposable runner | installer-lifecycle.json and packaged smoke; SHA256SUMS.txt | Unsigned / SmartScreen review required. Cross-version upgrade/downgrade not yet validated |
+| Release promotion | Manual promotion downloads and verifies the same successful main/release artifact; creates draft only; develop/PR builds cannot promote directly | Workflow validates origin, branch, success, commit/version and checksums; publication is separate | Do not publish or push a tag as part of this work without applicable authorization |
+| Documentation, comments and credit | Guides, changelog, About, credits and non-obvious source/workflow comments updated | README and docs/BUILD-CREDITS.md; build JSON and Actions summary include the exact lead/AI credit | Verify generated artifact credit and checksum once CI is green |
+
+## Evidence checkpoints
+
+- Baseline product/CI checkpoint: [764dec4](https://github.com/RogueTech1/starpanel-bridge/commit/764dec42a8b6ea74c905a4a13ec944287a66a73b). Its clean build exposed a replay LF/CRLF checksum issue, fixed in 2dba709.
+- Runtime preparation fix: [7a96c0d](https://github.com/RogueTech1/starpanel-bridge/commit/7a96c0d97a1e87d654177684b548421b445e8515). [Run 50461321028](https://github.com/RogueTech1/starpanel-bridge/actions/runs/50461321028) passed tests, app smoke and all 17 firmware compilations. Packaging built the EXE but failed because electron-builder attempted implicit CI publishing. The develop fix explicitly uses --publish never; no credentials were supplied and nothing was published.
+- Branch workflow checkpoint: [750c29d](https://github.com/RogueTech1/starpanel-bridge/commit/750c29d). Develop is the active integration branch. Release creation/promotion waits for green evidence on the exact candidate.
+- Local expanded verification: 72 maintained tests plus source Electron smoke cover guided starters, tablet Instruments customization, read-only screens, native API guards and synthetic stream replay. Screenshots and logs remain ignored locally; the canonical run uploads simulator evidence.
+- Pending gate: obtain a green canonical develop run, download and verify its EXE/checksums/build evidence and installed lifecycle results, audit this checklist, then cut/promote the checked candidate to release/0.17 and verify its new run. Record the exact SHAs, run and artifact links in the next evidence checkpoint. No release is currently claimed published.
+
+## Overnight self-audit rules
+
+Use synthetic fixtures and simulation; do not reopen the game for these checks. After every green candidate, compare each row with the artifact evidence, fix recoverable failures and make a meaningful develop checkpoint. Preserve advanced panel editing and native API-only behavior. Never promote a failed or unchecked SHA. Keep compiler checks, physical hardware checks, real API acceptance and publication as separate claims.

@@ -44,6 +44,7 @@ async function refresh() {
     $('networkEnable').checked = s.network.enabled;
     $('networkStatus').textContent = `${s.network.listening ? 'Listening' : 'Disabled or unavailable'} · TCP ${s.network.port}\nPC addresses: ${s.network.addresses.join(', ') || 'No LAN address detected'}`;
     $('networkClients').textContent = s.network.clients.map(c => `${c.name} · ${c.address} · ${c.fields.join(', ')}`).join('\n');
+    const next=$('homeNextAction');next.dataset.go=s.demo||p.stale?'game':!s.tablet.listening?'tablet':'screens';next.textContent=s.demo?'Connect to live game ↗':p.stale?'Set up game connection ↗':!s.tablet.listening?'Connect a tablet ↗':'Open telemetry screen ↗';
     const ship=s.raw?.vehicle?.state?.class_name?.replaceAll('_',' ')||'No ship reported';
     $('status').textContent=s.demo?'Simulator running · Generated data; no game commands are sent.':p.stale?'Waiting for Star Citizen · Open Game connection to check your setup.':'Connected to Star Citizen · Live controls '+(s.allowActions?'on':'paused');
     $('gameConnectionState').textContent=s.demo?'Simulator is selected. Choose Live game above to connect to Star Citizen.':p.stale?(p.error||'Waiting for telemetry. Check the game version and passphrase below.'):'Connected · Receiving fresh game telemetry.';

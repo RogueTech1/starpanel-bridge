@@ -18,7 +18,7 @@ export class TabletServer {
   const host=q.headers.host||'';if(!/^(localhost|127\.0\.0\.1|\d{1,3}(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?$/.test(host))return this.json(s,403,{error:'Use the PC IP address'});
   const origin=q.headers.origin;if(origin&&origin!=='http://'+host)return this.json(s,403,{error:'Origin refused'});
   const url=new URL(q.url,'http://'+host);
-  const assets={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/cockpit.js':['cockpit.js','text/javascript'],'/radar.js':['radar.js','text/javascript'],'/screen':['display.html','text/html'],'/display.js':['display.js','text/javascript'],'/display-model.js':['display-model.js','text/javascript'],'/display.css':['display.css','text/css'],'/style.css':['style.css','text/css']};
+  const assets={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/cockpit.js':['cockpit.js','text/javascript'],'/radar.js':['radar.js','text/javascript'],'/screen':['display.html','text/html'],'/display.js':['display.js','text/javascript'],'/display-model.js':['display-model.js','text/javascript'],'/tablet-layout.js':['tablet-layout.js','text/javascript'],'/display.css':['display.css','text/css'],'/style.css':['style.css','text/css']};
   if(q.method==='GET'&&assets[url.pathname]){const[f,type]=assets[url.pathname];s.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});return s.end(fs.readFileSync(fileURLToPath(new URL('./tablet/'+f,import.meta.url))));}
   if(q.method==='POST'&&url.pathname==='/api/pair'){
    const now=Date.now();for(const[id,v]of this.sessions)if(v.expires<now)this.sessions.delete(id);
@@ -30,6 +30,7 @@ export class TabletServer {
   if(!session||session.expires<Date.now())return this.json(s,401,{error:'Pair this tablet from the PC'});
   if(q.method==='GET'&&url.pathname==='/api/state')return this.json(s,200,this.snapshot(session.csrf,session.readOnly));
   if(q.method==='POST'&&url.pathname==='/api/action'){
+   // A display invitation remains read-only even if a client posts commands directly.
    if(session.readOnly)return this.json(s,403,{error:'This display is read-only'});
    if(!equal(q.headers['x-starpanel-csrf'],session.csrf))return this.json(s,403,{error:'Session refused'});
    const b=await this.body(q),bridge=this.getBridge(),panel=bridge.panel;
@@ -44,7 +45,7 @@ export class TabletServer {
   }
   return this.json(s,404,{error:'Not found'});
  }
- snapshot(csrf,readOnly=false){const b=this.getBridge(),p=b.panel,packet=p.packet(),frame=p.frame;const fields=this.getCatalog().filter(f=>!/(player_name|uec_balance|shard_name|contract_id|\.id$|vehicle\.state\.name$)/.test(f.path)).map(f=>({path:f.path,...describeOutput(f.path),value:packet.stale?null:atPath(frame,f.path),type:f.type}));return{csrf,readOnly,session:packet.session,seq:packet.seq,stale:packet.stale,age:packet.age_ms,demo:b.demo,armed:p.allowActions,ship:packet.stale?null:atPath(frame,'vehicle.state.class_name'),manufacturer:packet.stale?null:atPath(frame,'vehicle.state.manufacturer'),fields,context:station(frame),operation:operation(frame),decks:controlDecks(),theme:['on-foot','eva'].includes(station(frame))?'neutral':manufacturerTheme(atPath(frame,'vehicle.state.manufacturer')||atPath(frame,'vehicle.state.class_name')),actions:packet.stale?[]:[...p.actions].map(name=>({name,category:b.actionDetails?.find(a=>a.action_name===name)?.category||'other',holdable:b.actionDetails?.find(a=>a.action_name===name)?.holdable===true,hazardous:hazardous.test(name),...describeInput(name)})).sort((a,b)=>a.name.localeCompare(b.name)),observation:b.observation?.()??null};}
+ snapshot(csrf,readOnly=false){const b=this.getBridge(),p=b.panel,packet=p.packet(),frame=p.frame;const fields=this.getCatalog().filter(f=>!/(player_name|uec_balance|shard_name|contract_id|\.id$|vehicle\.state\.name$)/.test(f.path)).map(f=>({path:f.path,...describeOutput(f.path),value:packet.stale?null:atPath(frame,f.path),type:f.type}));return{csrf,readOnly,session:packet.session,seq:packet.seq,stale:packet.stale,age:packet.age_ms,demo:b.demo,armed:!readOnly&&p.allowActions,ship:packet.stale?null:atPath(frame,'vehicle.state.class_name'),manufacturer:packet.stale?null:atPath(frame,'vehicle.state.manufacturer'),fields,context:station(frame),operation:operation(frame),decks:controlDecks(),theme:['on-foot','eva'].includes(station(frame))?'neutral':manufacturerTheme(atPath(frame,'vehicle.state.manufacturer')||atPath(frame,'vehicle.state.class_name')),actions:packet.stale?[]:[...p.actions].map(name=>({name,category:b.actionDetails?.find(a=>a.action_name===name)?.category||'other',holdable:b.actionDetails?.find(a=>a.action_name===name)?.holdable===true,hazardous:hazardous.test(name),...describeInput(name)})).sort((a,b)=>a.name.localeCompare(b.name)),observation:b.observation?.()??null};}
  status(){return{listening:this.listening,port:this.port,paired:this.sessions.size};}
  stop(){this.listening=false;this.sessions.clear();this.invites.clear();this.server?.closeAllConnections();this.server?.close();}
 }

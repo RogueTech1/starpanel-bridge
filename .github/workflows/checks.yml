@@ -47,6 +47,8 @@ jobs:
       - run: npm run firmware:package
       - run: node scripts/verify-images.mjs
       - run: node scripts/collect-licenses.mjs
+      - run: node scripts/audit-public.mjs
+      # Never let electron-builder publish implicitly in CI; promotion is a separate gate.
       - run: npm run dist
       - shell: pwsh
         run: ./scripts/smoke-desktop.ps1 -Executable 'dist/win-unpacked/StarPanel Bridge.exe'
