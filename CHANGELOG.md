@@ -2,6 +2,7 @@
 
 ## 0.17.0 — workbench, telemetry screens and release automation
 
+- Fit sparse tablet readout banks to their cards instead of leaving empty colored grid tracks.
 - Label tablet simulator readings explicitly as synthetic instead of showing a misleading API LIVE age suffix.
 - Make README a user front door, index the guides, retain detailed support separately and inventory packaged content; preserve usable offline links and exact-commit source links.
 - Make desktop simulator controls read-only at both renderer and IPC boundaries; spectator sessions and replay remain command-free.

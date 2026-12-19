@@ -20,6 +20,8 @@
 - [Privacy audit](PRIVACY-AUDIT.md), [synthetic fixtures, sanitization and replay](DATA-REUSE.md).
 - [Credits](../THIRD-PARTY-NOTICES.md), [project/build credit](BUILD-CREDITS.md), [changelog](../CHANGELOG.md).
 
+- [Product walkthrough, media and review notes](PRODUCT-DEMO.md).
+
 ## Contributors and releases
 
 - [Contributing](../CONTRIBUTING.md), [development](DEVELOPMENT.md), [architecture](ARCHITECTURE.md), [clean reproduction](REPRODUCING.md).

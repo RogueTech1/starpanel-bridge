@@ -1,7 +1,7 @@
 {
   "kind": "synthetic-app-screenshots",
-  "commit": "d564d55fc419f02118fb6e91b87f523cd4d4c13e",
-  "run": "https://github.com/RogueTech1/starpanel-bridge/actions/runs/50462709899",
+  "commit": "3f67e9a69ff8f7d52dca43adedd3721606e35c3e",
+  "run": "https://github.com/RogueTech1/starpanel-bridge/actions/runs/50467318769",
   "capture": "Actual installed-entry-point simulator smoke on disposable Windows CI runner",
   "privacy": "Synthetic readings; no player identity, pairing QR, credentials or workstation paths displayed",
   "files": [
@@ -15,7 +15,7 @@
     },
     {
       "file": "tablet-instruments.png",
-      "sha256": "39125b2d782dff242baa866c4d8d557485683e9676cd764a7012ca5993f4a785"
+      "sha256": "d15af8e49e55f277bf9f60b5018cc4e7d3c010adfe5f7f4a9a149cea77f345c2"
     }
   ]
 }
