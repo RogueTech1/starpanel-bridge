@@ -25,7 +25,15 @@ Portrait and landscape layouts use touch targets of at least 44 pixels and visib
 
 On the development branch, **Customize instruments** also lists each card group in order. Use **Move up** or **Move down** by touch, mouse, or keyboard (Tab, then Enter/Space). Focus stays with the moved group. Hidden groups keep their position so they return where expected when enabled. Ordering is saved independently for Ship and Foot/EVA and survives refreshing this browser. **Reset Ship layout** or **Reset Foot layout** restores only that mode's order and visible groups; column count and the other mode stay unchanged. Only populated groups render, so moving an unavailable group may not visibly change the instrument page yet. These presentation changes send no API commands.
 
-This is an original grouped-card implementation, not upstream Citizen Telemetry code or a drag-and-drop grid editor. Arbitrary grid placement, named per-ship profiles, configurable alerts and a logbook UI remain future work. Offline sanitized replay tools already exist separately. The verified 0.17 installer/demo predates the development-branch ordering feature.
+This is an original grouped-card implementation, not upstream Citizen Telemetry code or a drag-and-drop grid editor. Arbitrary grid placement, named per-ship profiles and a logbook UI remain future work. Offline sanitized replay tools already exist separately. The verified 0.17 installer/demo predates the development-branch ordering and local alert features.
+
+## Local telemetry alerts (development branch)
+
+Open **Local alerts → configure thresholds** on either tablet page. No rules are enabled by default. Choose a reading, **At or below** / **At or above**, then a threshold and **Add alert**. Equality counts as an alert. Suggested starting thresholds are radar altitude 100 m, speed 300 m/s, hydrogen 20% and oxygen 20%; choose the comparison suitable for your use. These are examples, not ship safety limits. Up to eight rules are saved in this browser. Uncheck a rule to disable it; remove and re-add it to change its reading, comparison or threshold. Other tablets have their own rules.
+
+Hydrogen percentages require a received fraction from 0 to 1. Oxygen percentages require both a received current value and a valid maximum; no maximum is guessed. Missing values, float sentinels and invalid percentages show **Reading unavailable**. Ship-only rules wait while on foot/EVA. All enabled rules pause when the connection loses freshness or the page is hidden; fresh data resumes evaluation and recovered readings clear alerts immediately. Rule status is announced accessibly when it changes, rather than on every numeric update. Simulator alerts are labeled **SIMULATED**.
+
+These are foreground visual notices only: no sound, OS/background notifications, game commands, recorded telemetry or cross-device synchronization. Only rule configuration is stored locally. Spectator sessions may configure these local notices without gaining game-control permission. Disconnect, threshold, persistence and mode behavior are covered by pure-model tests and served-app simulator smoke with zero native action calls. Live-game and iPad/Safari acceptance remain unverified.
 
 ## Operate the cockpit
 

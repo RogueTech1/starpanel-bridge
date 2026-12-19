@@ -2,6 +2,7 @@
 
 ## Unreleased — tablet instrument ordering
 
+- Add up to eight local tablet visual alerts for radar altitude (m), speed (m/s), hydrogen (%) and oxygen (%), with explicit inclusive thresholds, saved enabled state and simulation labels. Missing, stale, invalid and out-of-mode readings cannot trigger; fresh recovery resumes evaluation. Rules contain no captured values and never dispatch game commands.
 - Add touch-sized Move up/Move down controls with descriptive accessible names and retained keyboard focus. Save independent Ship and Foot/EVA card orders locally, restore them after refresh, and reset only the current mode. Existing visibility and column preferences migrate without losing choices; layout edits never dispatch game actions.
 - Extend served-app simulator smoke to cover rendered order, refresh persistence, automatic mode switching, isolated reset, keyboard focus and narrow-tablet overflow, with zero native API calls. Keep the checked 0.17 installer and demo unchanged.
 
