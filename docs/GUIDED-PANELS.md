@@ -1,6 +1,6 @@
 # Guided physical panel setup
 
-Open **Panel designer**. Choose your exact board using the existing board selector, then choose a **Guided start** template:
+Open **Panel designer**. Choose your exact board in **Guided start**, then choose a template. This board choice is separate from your current advanced design until you save the starter:
 
 - Four-instrument OLED: speed, altitude, landing gear and oxygen, supported on Arduino and ESP32 profiles.
 - Gear deploy button + readout: one momentary GPIO-to-GND input mapped to the native deploy action, plus gear feedback on the OLED.
