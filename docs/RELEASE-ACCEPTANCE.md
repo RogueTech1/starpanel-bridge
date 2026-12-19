@@ -36,6 +36,8 @@ Use synthetic fixtures and simulation; do not reopen the game for these checks. 
 
 ## First verified installer checkpoint
 
+The controlled-copy attempt in develop run 50465761948 still left the custom test-directory executable. The gate now follows the actual default one-click user path, validates the registry-selected target and compares installed EXE/ASAR hashes with the package. Custom-directory uninstall is a known unvalidated case; it is not silently counted as passed. Default-path uninstall and registration removal remain strict requirements.
+
 Release baseline revalidation 50464123765 exposed the NSIS temporary-launcher wait problem: app launch passed but payload removal did not complete within the old check. The develop follow-up uses the documented controlled-copy pattern to obtain the actual uninstall exit code, records remaining test processes and retains strict payload/settings checks. Release promotion waits for that fix to pass.
 
 Develop commit [d564d55](https://github.com/RogueTech1/starpanel-bridge/commit/d564d55fc419f02118fb6e91b87f523cd4d4c13e) passed [canonical run 50462709899](https://github.com/RogueTech1/starpanel-bridge/actions/runs/50462709899): 73 tests, all 17 firmware builds, source/packaged/installed entry-point smoke, silent install/reinstall/uninstall and settings preservation. Simulator/view-edit smoke recorded zero command calls. Cross-version upgrade remains unverified.

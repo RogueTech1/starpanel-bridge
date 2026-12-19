@@ -79,6 +79,7 @@ jobs:
             validation/package-inventory.json
             validation/installer-lifecycle.json
             validation/installer-processes.json
+            validation/installer-diagnostics.json
             validation/verify.txt
             validation/desktop-error.txt
             validation/desktop-*.png

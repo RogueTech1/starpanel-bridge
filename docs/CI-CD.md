@@ -10,6 +10,8 @@ The disposable runner then silently installs the EXE, launches its installed exe
 
 CI uses the [documented NSIS controlled temporary-copy pattern](https://nsis.sourceforge.io/Docs/AppendixD.html) with `_?=` to wait for the actual uninstall result rather than only its launcher. Payload removal and settings preservation remain mandatory; the test does not manually delete installed payloads to hide a failure.
 
+The lifecycle gate exercises the installer's normal default per-user location, discovers it from the product's own registry key and validates that it stays under the disposable runner's user-program folder. Installed EXE and ASAR hashes must match the packaged candidate. Reinstall must retain the location; uninstall must remove both payload and registration. A custom `/D` location showed uninstall failures during stabilization and is not validated or advertised as supported by this one-click release candidate. Cross-version upgrades remain separately unverified.
+
 Open a successful [Actions run](https://github.com/RogueTech1/starpanel-bridge/actions/workflows/checks.yml). Its **StarPanel-Bridge-Windows** artifact contains:
 
 - StarPanel-Bridge-Setup-VERSION.exe: the Windows installer; end users need no Node, Git, terminal or development tools.
