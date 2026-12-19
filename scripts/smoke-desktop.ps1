@@ -4,6 +4,7 @@ $taskRoot=Split-Path $PSScriptRoot -Parent
 Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
 if(!$Executable){$Executable=Join-Path $taskRoot 'node_modules/electron/dist/electron.exe';$taskArguments=@((Join-Path $taskRoot 'desktop/main.cjs'),'--smoke-test')}
 else{$Executable=(Resolve-Path -LiteralPath $Executable).Path;$taskArguments=@('--smoke-test')}
+if(!(Test-Path -LiteralPath $Executable)){throw 'Electron runtime missing. Run npm run runtime:prepare first.'}
 $taskProcess=Start-Process -FilePath $Executable -ArgumentList ($taskArguments | ForEach-Object {'"'+$_+'"'}) -WindowStyle Hidden -PassThru
 if(!$taskProcess.WaitForExit($TimeoutSeconds*1000)){$taskProcess.Kill();throw 'Desktop smoke timed out'}
 if($taskProcess.ExitCode -ne 0){throw "Desktop smoke failed: $($taskProcess.ExitCode)"}

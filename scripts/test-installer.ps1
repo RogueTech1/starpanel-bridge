@@ -11,7 +11,7 @@ $taskSettings=Join-Path $taskProfile 'settings.json'
 '{"demo":true,"ports":[],"ciPreservationMarker":"synthetic-settings"}' | Set-Content $taskSettings
 $taskHash=(Get-FileHash -LiteralPath $taskSettings).Hash
 function Install-TestBuild {
- $taskProcess=Start-Process -FilePath $taskInstaller -ArgumentList @('/S',('/D='+$taskInstall)) -Wait -PassThru
+ $taskProcess=Start-Process -FilePath $taskInstaller -ArgumentList @('/S',('/D='+$taskInstall)) -WindowStyle Hidden -Wait -PassThru
  if($taskProcess.ExitCode -ne 0){throw "Installer failed: $($taskProcess.ExitCode)"}
  if(!(Test-Path -LiteralPath (Join-Path $taskInstall 'StarPanel Bridge.exe'))){throw 'Installed entry point missing'}
  if((Get-FileHash -LiteralPath $taskSettings).Hash -ne $taskHash){throw 'Installer changed user settings'}

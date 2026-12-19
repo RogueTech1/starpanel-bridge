@@ -17,6 +17,7 @@ git clone https://github.com/RogueTech1/starpanel-bridge.git
 cd starpanel-bridge
 git switch main
 npm ci
+npm run runtime:prepare
 npm run verify
 ```
 

@@ -23,7 +23,7 @@ Review the draft's EXE, checksum, provenance, validation and release notes befor
 
 ## Reproduce locally
 
-Use a fresh Windows checkout and Node 22, then follow [reproduction](REPRODUCING.md) for pinned PlatformIO dependencies, all firmware targets and AVR uploader preparation. Run npm ci, npm run verify, scripts/smoke-desktop.ps1, npm run dist and the smoke script with the packaged executable. CI runs the same commands from a clean runner without local vendor checkouts or developer settings. Firmware artifacts are checksummed; byte-for-byte reproducibility across different compiler environments is not claimed.
+Use a fresh Windows checkout and Node 22, then follow [reproduction](REPRODUCING.md) for pinned PlatformIO dependencies, all firmware targets and AVR uploader preparation. Run npm ci, npm run runtime:prepare, npm run verify, scripts/smoke-desktop.ps1, npm run dist and the smoke script with the packaged executable. CI runs the same commands from a clean runner without local vendor checkouts or developer settings. Firmware artifacts are checksummed; byte-for-byte reproducibility across different compiler environments is not claimed.
 
 ## Rollback
 
