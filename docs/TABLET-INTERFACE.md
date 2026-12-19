@@ -78,7 +78,7 @@ Health/oxygen/hunger/thirst gauges require a received positive maximum; reviewed
 
 Manufacturer themes follow the reported ship: RSI, Origin, Anvil, Aegis, Drake, Crusader, MISC, Mirai, ARGO, Consolidated Outland, Aopoa, Banu, Gatac, Esperia, Vanduul, Tumbril, Greycat and Kruger. Unknown manufacturers use the neutral palette. These are original manufacturer-inspired palettes/icons, not official cockpit artwork or MFD video feeds. All palettes use dark cockpit screens with manufacturer accents. The HUD uses angular control panels, colored PWR/WPN/THR/SHLD buttons, prominent Flight Ready/Quantum controls, MFD page markers and a self-status screen. Its wireframe is a generic labeled schematic, not an accurate ship model or per-component damage map. Gauges use only received values. Header shortcuts expose supported ATC, map, door and night-vision API actions.
 
-See [Starlite refueling and manual radar ping](REFUELING.md) for the ship-specific panel and supported explicit controls. Timed game-action dispatch has been removed.
+See [Starlite refueling and opt-in radar repeat](REFUELING.md) for the ship-specific panel, manual ping and user-requested 3/5/10/15/20-second repeat. This off-by-default radar-only exception retains tab-local stop conditions; CIG recommends direct input instead of timers. Other controls remain explicit-input only.
 
 ## Buttons and feedback
 

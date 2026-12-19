@@ -1,6 +1,6 @@
 # StarPanel Bridge
 
-**Preview correction:** earlier unsigned 0.17 artifacts (including the preserved c56492f installer/demo) contain timed radar and automatic maintained-switch reconciliation. Do not use those features for live game actions. Develop removes both; a new exact green candidate is required before input acceptance. See [direct-input scope](docs/API-ONLY.md).
+**Preview scope:** earlier unsigned 0.17 artifacts (including the preserved c56492f installer/demo) lack the latest simulator and maintained-switch protections. Develop keeps switch reports read-only and restores user-requested, off-by-default radar repeat as the sole timer exception. CIG recommends direct-input actions instead of timers; see [scope and limitations](docs/API-ONLY.md). Require the new exact green candidate before packaged acceptance.
 
 A Star Citizen companion for an interactive tablet cockpit, second-monitor instruments and customizable Arduino/ESP32 cockpit panels. Game controls use supported native telemetry API calls—never emulated keyboard, mouse or controller input.
 

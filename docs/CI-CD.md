@@ -1,8 +1,8 @@
 # CI/CD, installer releases and rollback
 
-Earlier unsigned 0.17 preview artifacts are historical evidence, not approval for timed live game actions. The direct-input correction removes scheduled radar and automatic switch reconciliation. Require a successful canonical run on that exact corrected SHA, including the isolated mock action regression, before considering a new candidate. Preserve old artifacts; do not silently replace or promote them.
+Earlier unsigned 0.17 preview artifacts remain historical evidence. Develop keeps automatic switch reconciliation disabled and simulator/replay read-only, while retaining user-requested radar repeat as an explicit opt-in exception. Require a successful canonical run on the exact new SHA with isolated mock regressions before considering a candidate. Preserve old artifacts; do not silently replace or promote them.
 
-Build evidence now requires `actionPolicy: direct-player-input-v1`, zero simulator/background requests and exactly one authorized mock request. The updated manual promotion workflow rejects artifacts without that correction evidence, even if an older build passed its former checks. It still promotes the same checked artifact without rebuilding; this change does not publish a release or alter the preserved release branch.
+Build evidence requires `actionPolicy: direct-input-opt-in-radar-v1`, zero simulator/idle requests, one explicit mock request, one opt-in radar request and stop-on-page-change proof. The updated manual promotion workflow rejects artifacts without that evidence, even if an older build passed former checks. It still promotes the same checked artifact without rebuilding; this change does not publish a release or alter the preserved release branch.
 
 Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/Codex). Build evidence and the Actions summary include this credit.
 
