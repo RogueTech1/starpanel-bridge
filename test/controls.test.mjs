@@ -10,11 +10,11 @@ import {createHash} from 'node:crypto';
 import {AVR_TARGETS} from '../src/avr.mjs';
 const feedback='vehicle.state.power.powerplants';
 function fixture(){let time=10000,sent=[];const config={fields:{},buttons:{power:'v_power_toggle'},switches:{power:{path:feedback,onValue:true,offValue:false,onAction:'v_power_toggle',offAction:'v_power_toggle'}}};const p=new Panel({config,game:{call:async(_method,args)=>{sent.push(args.action_name);return {status:'TRIGGER_GAME_ACTION_STATUS_OK'};}},allowActions:true,now:()=>time});p.actions=new Set(['v_power_toggle','v_toggle_landing_system']);const frame=value=>({vehicle:{state:{name:'Ship A',power:{powerplants:value}}}});return {p,sent,frame,advance:ms=>time+=ms,position:(state,id='switch')=>p.command({v:1,type:'switch',id,session:p.session,seq:p.seq,button:'power',state})};}
-test('maintained OFF switch overrides ON once, waits for feedback, and handles a later game state change',async()=>{
- const {p,sent,frame,advance,position}=fixture();p.update(frame(true));await position(false);advance(300);p.update(frame(true));await p.reconcile();assert.deepEqual(sent,['v_power_toggle']);
- advance(1500);p.update(frame(true));await p.reconcile();assert.equal(sent.length,1);
- p.update(frame(false));await p.reconcile();assert.equal(p.switchStatus.power,'Synchronized');
- advance(1000);p.update(frame(true));advance(300);p.update(frame(true));await p.reconcile();assert.equal(sent.length,2);
+test('maintained reports and changing feedback never dispatch actions, even across repeated reconciliation',async()=>{
+ const {p,sent,frame,advance,position}=fixture();p.update(frame(true));await position(false);advance(300);p.update(frame(true));await p.reconcile();assert.deepEqual(sent,[]);
+ for(let i=0;i<20;i++){advance(1500);p.update(frame(true));await position(false,'report-'+i);await p.reconcile();}assert.equal(sent.length,0);
+ p.update(frame(false));await p.reconcile();assert.equal(p.switchStatus.power,'Position matches feedback (read-only)');
+ advance(1000);p.update(frame(true));advance(300);p.update(frame(true));await p.reconcile();assert.equal(sent.length,0);assert.match(p.switchStatus.power,/automatic synchronization disabled/);
 });
 test('maintained controls refuse stale panels, missing feedback, conflicts and disabled controls',async()=>{
  const {p,sent,frame,advance,position}=fixture();p.update(frame(true));p.allowActions=false;await position(false);advance(300);await p.reconcile();assert.equal(sent.length,0);

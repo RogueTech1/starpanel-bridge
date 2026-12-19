@@ -50,7 +50,7 @@ export class Panel {
       if(typeof cmd.state!=='boolean'||!Object.hasOwn(this.config.switches??{},cmd.button))return reply(false,'Unmapped maintained switch');
       const old=this.switchStates.get(cmd.button);
       this.switchStates.set(cmd.button,{state:cmd.state,received:this.now(),attempt:old?.state===cmd.state?old.attempt:null,observed:old?.observed,stableSince:old?.stableSince});
-      void this.reconcile();return reply(true,'Physical switch position received');
+      void this.reconcile();return reply(true,'Physical switch position recorded (read-only)');
     }
     if (!Object.hasOwn(this.config.buttons, cmd.button)) return reply(false, 'Unmapped button');
     const action = this.config.buttons[cmd.button];
@@ -59,8 +59,9 @@ export class Panel {
   async perform(action,reply,{holdMs}={}){
     if(holdMs!==undefined&&(!Number.isInteger(holdMs)||holdMs<1||holdMs>5000))return reply(false,'Hold duration must be 1–5000 milliseconds');
     if(!isApiAction(action))return reply(false,'API-only: keyboard emulation is not supported');
+    if(this.demo)return reply(false,'Simulator is read-only; no game commands were sent');
     if(!this.actions.has(action))return reply(false,'Action not advertised by current game');
-    if (!this.demo && !this.allowActions) return reply(false, 'Read-only mode; start with --allow-actions');
+    if (!this.allowActions) return reply(false, 'Read-only mode; start with --allow-actions');
     if (this.busy || this.now() - this.lastPress < 200) return reply(false, 'Rate limited');
     this.lastPress = this.now(); this.busy = true;
     try {
@@ -89,16 +90,10 @@ export class Panel {
       if(String(actual)!==String(rule.onValue)&&String(actual)!==String(rule.offValue)){report('Feedback is outside configured ON/OFF states');continue;}
       const conflict=[...this.switchStates].some(([other,s])=>other!==alias&&this.now()-s.received<=10000&&this.config.switches?.[other]?.path===rule.path&&String(s.state?this.config.switches[other].onValue:this.config.switches[other].offValue)!==String(desired));
       if(conflict){report('Conflicting physical switches');continue;}
-      if(String(actual)===String(desired)){physical.attempt=null;physical.observed=null;report('Synchronized');continue;}
-      const observed=JSON.stringify([this.session,vehicle?.name??vehicle?.class_name??null,actual,desired]);
-      if(physical.observed!==observed){physical.observed=observed;physical.stableSince=this.now();}
-      if(this.now()-physical.stableSince<250){report('Waiting for stable feedback');continue;}
-      if(physical.attempt===observed){report('Awaiting game state confirmation; no repeat toggle');continue;}
-      if(this.busy||this.now()-this.lastPress<1000)continue;
-      physical.attempt=observed;
-      const result=await this.perform(physical.state?rule.onAction:rule.offAction,(ok,message)=>({ok,message}));
-      if(result.message.startsWith('Not sent:'))physical.attempt=null;
-      report(result.message);
+      if(String(actual)===String(desired)){report('Position matches feedback (read-only)');continue;}
+      // Position reports may be periodic, not player edges. Never dispatch from
+      // feedback reconciliation; explicit momentary controls remain separate.
+      report('Position mismatch · automatic synchronization disabled; use an explicit control');
     }}finally{this.reconciling=false;}
   }
 }

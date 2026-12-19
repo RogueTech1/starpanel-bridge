@@ -1,5 +1,9 @@
 # CI/CD, installer releases and rollback
 
+Earlier unsigned 0.17 preview artifacts are historical evidence, not approval for timed live game actions. The direct-input correction removes scheduled radar and automatic switch reconciliation. Require a successful canonical run on that exact corrected SHA, including the isolated mock action regression, before considering a new candidate. Preserve old artifacts; do not silently replace or promote them.
+
+Build evidence now requires `actionPolicy: direct-player-input-v1`, zero simulator/background requests and exactly one authorized mock request. The updated manual promotion workflow rejects artifacts without that correction evidence, even if an older build passed its former checks. It still promotes the same checked artifact without rebuilding; this change does not publish a release or alter the preserved release branch.
+
 Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/Codex). Build evidence and the Actions summary include this credit.
 
 GitHub Actions is the canonical build path. **Checks and Windows installer** runs on main, develop and release/** pushes, pull requests and manual dispatch. It uses one Windows job to verify tests/docs/public data, scan full Git history for private data and secrets, audit dependencies, run the desktop simulator smoke, compile all eight ESP32 and nine AVR firmware profiles, package the NSIS setup EXE and smoke-test the packaged app.

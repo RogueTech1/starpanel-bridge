@@ -19,7 +19,7 @@ Restarting the app or rotating its tablet pairing key revokes sessions; re-pair 
 
 ## Instruments and cockpit in one connection
 
-Use **Cockpit** for paired native API controls and **Instruments** for a customizable instrument page. Choose card groups and one, two or three columns under **Customize instruments**. On develop, Ship and on-foot/EVA visibility, order and column counts are saved separately in this browser and follow reported state automatically. Existing shared column preferences migrate to both modes without losing choices. Only received readings appear; stale values clear. Changing pages, groups, columns or theme sends no game commands and stops a local radar repeat schedule. The same pairing session is retained.
+Use **Cockpit** for paired native API controls and **Instruments** for a customizable instrument page. Choose card groups and one, two or three columns under **Customize instruments**. On develop, Ship and on-foot/EVA visibility, order and column counts are saved separately in this browser and follow reported state automatically. Existing shared column preferences migrate to both modes without losing choices. Only received readings appear; stale values clear. Changing pages, groups, columns or theme sends no game commands. The same pairing session is retained.
 
 Portrait and landscape layouts use touch targets of at least 44 pixels and visible keyboard focus. Manufacturer styling follows the ship unless manually selected. A spectator/display session remains read-only at the server even if it opens the cockpit URL; simulator controls are also disabled.
 
@@ -78,7 +78,7 @@ Health/oxygen/hunger/thirst gauges require a received positive maximum; reviewed
 
 Manufacturer themes follow the reported ship: RSI, Origin, Anvil, Aegis, Drake, Crusader, MISC, Mirai, ARGO, Consolidated Outland, Aopoa, Banu, Gatac, Esperia, Vanduul, Tumbril, Greycat and Kruger. Unknown manufacturers use the neutral palette. These are original manufacturer-inspired palettes/icons, not official cockpit artwork or MFD video feeds. All palettes use dark cockpit screens with manufacturer accents. The HUD uses angular control panels, colored PWR/WPN/THR/SHLD buttons, prominent Flight Ready/Quantum controls, MFD page markers and a self-status screen. Its wireframe is a generic labeled schematic, not an accurate ship model or per-component damage map. Gauges use only received values. Header shortcuts expose supported ATC, map, door and night-vision API actions.
 
-See [Starlite refueling and radar repeat](REFUELING.md) for the ship-specific panel, confirmed API controls and 3/5/10/15/20-second radar cadence.
+See [Starlite refueling and manual radar ping](REFUELING.md) for the ship-specific panel and supported explicit controls. Timed game-action dispatch has been removed.
 
 ## Buttons and feedback
 

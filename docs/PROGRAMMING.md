@@ -83,7 +83,7 @@ Maintained switch event:
 {"v":1,"type":"switch","id":"boot-random:18","session":"example-session","seq":42,"button":"power_switch","state":false}
 ```
 
-Report initial positions after fresh telemetry arrives, on every stable edge, and periodically (about three seconds). `false` means physical OFF. The host expires positions after ten seconds without a report. Configure its rule under `switches`; the host, rather than firmware, owns reconciliation:
+Position reports are read-only diagnostics. `false` means physical OFF. The host expires positions after ten seconds without a report. Existing `switches` rules remain readable, but never dispatch actions from these reports or from telemetry updates. Use a momentary `press` only for a direct player input; never send repeated presses on a timer or from feedback mismatches. A future maintained-edge protocol requires separate verification before live use:
 
 ```json
 {
@@ -99,7 +99,7 @@ Report initial positions after fresh telemetry arrives, on every stable edge, an
 }
 ```
 
-Inputs are API action names only. Use separate advertised ON/OFF names when available; there is no keyboard emulation or arbitrary-code mapping. The designer guide describes stabilization and uncertainty handling.
+Inputs are API action names only; there is no keyboard emulation or arbitrary-code mapping. The [designer guide](DESIGNER.md#maintained-switches) explains the read-only maintained-switch limitation.
 
 ## Programming ESP32 profiles
 

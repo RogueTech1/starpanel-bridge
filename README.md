@@ -1,5 +1,7 @@
 # StarPanel Bridge
 
+**Preview correction:** earlier unsigned 0.17 artifacts (including the preserved c56492f installer/demo) contain timed radar and automatic maintained-switch reconciliation. Do not use those features for live game actions. Develop removes both; a new exact green candidate is required before input acceptance. See [direct-input scope](docs/API-ONLY.md).
+
 A Star Citizen companion for an interactive tablet cockpit, second-monitor instruments and customizable Arduino/ESP32 cockpit panels. Game controls use supported native telemetry API calls—never emulated keyboard, mouse or controller input.
 
 Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/Codex).

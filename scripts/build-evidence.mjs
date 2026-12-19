@@ -7,6 +7,7 @@ const tests=Number(fs.readFileSync('validation/verify.txt','utf8').match(/# test
 if(!tests)throw Error('Verified test count missing');
 const smoke=JSON.parse(fs.readFileSync('validation/packaged/desktop-smoke.json'));
 if(!smoke.packaged||smoke.errors.length||!smoke.screenCheck?.cards)throw Error('Packaged smoke evidence missing');
+if(smoke.nativeActionCalls!==0||smoke.directActionCheck?.backgroundCalls!==0||smoke.directActionCheck?.requests!==1||!smoke.directActionCheck?.noScheduledControl)throw Error('Direct-input correction evidence missing');
 const installerLifecycle=JSON.parse(fs.readFileSync('validation/installer-lifecycle.json'));
 if(!installerLifecycle.installedEntryPointSmoke||!installerLifecycle.silentUninstall||!installerLifecycle.settingsPreserved)throw Error('Installer lifecycle evidence missing');
 const packageInventory=JSON.parse(fs.readFileSync('validation/package-inventory.json'));
@@ -14,7 +15,7 @@ if(!packageInventory.passed)throw Error('Package inventory failed');
 const firmware=fs.readdirSync('firmware-images').filter(f=>fs.existsSync('firmware-images/'+f+'/manifest.json')).map(profile=>({profile,...JSON.parse(fs.readFileSync('firmware-images/'+profile+'/manifest.json'))}));
 if(firmware.length!==17)throw Error('Expected 17 firmware profiles');
 const credits='Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/Codex).';
-const evidence={credits,format:'starpanel-build-1',version,commit,run:process.env.GITHUB_RUN_ID??null,runAttempt:process.env.GITHUB_RUN_ATTEMPT??null,node:process.version,platform:process.platform,tests,packageInventory:{passed:true,firstPartyFiles:packageInventory.firstPartyFiles,applicationEntries:packageInventory.applicationEntries,resourceFiles:packageInventory.resourceFiles.length},installerLifecycle,packagedSmoke:{passed:true,screenCards:smoke.screenCheck.cards,nativeActionCalls:smoke.nativeActionCalls,trayChecks:smoke.trayChecks},firmware};
+const evidence={credits,format:'starpanel-build-1',actionPolicy:'direct-player-input-v1',version,commit,run:process.env.GITHUB_RUN_ID??null,runAttempt:process.env.GITHUB_RUN_ATTEMPT??null,node:process.version,platform:process.platform,tests,packageInventory:{passed:true,firstPartyFiles:packageInventory.firstPartyFiles,applicationEntries:packageInventory.applicationEntries,resourceFiles:packageInventory.resourceFiles.length},installerLifecycle,packagedSmoke:{passed:true,screenCards:smoke.screenCheck.cards,nativeActionCalls:smoke.nativeActionCalls,directActionCheck:smoke.directActionCheck,trayChecks:smoke.trayChecks},firmware};
 fs.writeFileSync('dist/build-evidence.json',JSON.stringify(evidence,null,2)+'\n');
 const names=[`StarPanel-Bridge-Setup-${version}.exe`,'firmware-images.zip','build-evidence.json'];
 fs.writeFileSync('dist/SHA256SUMS.txt',names.map(name=>createHash('sha256').update(fs.readFileSync('dist/'+name)).digest('hex')+'  '+name).join('\n')+'\n');

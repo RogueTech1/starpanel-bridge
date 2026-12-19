@@ -475,6 +475,20 @@ app.whenReady().then(async () => {
         if(!await replayWindow.webContents.executeJavaScript('document.documentElement.scrollWidth<=innerWidth'))throw Error('Replay overflows tablet');fs.writeFileSync(path.join(out,'desktop-replay.png'),(await replayWindow.webContents.capturePage()).toPNG());replayWindow.close();
         result.replayCheck={entryPoint:true,synthetic:true,seek:true,playPause:true,restart:true,gaps:true,savedReload:true,export:true,delete:true,importError:true,readOnly:true};
         if(smokeActionCalls!==0)throw Error('Layout, guided preview, replay or read-only view sent an unexpected command');result.nativeActionCalls=smokeActionCalls;
+        // Authorized foreground press against an isolated mock, never the game.
+        let mockTimer,mockWindow,mockServer;const mockCalls=[];
+        try{
+          const mockBridge=new Bridge({config:{fields:{},buttons:{}},game:{supports:()=>true,call:async(method,request)=>{mockCalls.push({method,request});return{status:'TRIGGER_GAME_ACTION_STATUS_OK'};}},allowActions:true});
+          mockBridge.panel.actions=new Set(['v_invoke_ping']);mockBridge.actionDetails=[{action_name:'v_invoke_ping',category:'flight',holdable:true}];
+          const mockFrame={actor:{state:{locomotion:'ACTOR_LOCOMOTION_STATE_SEATED',crew_role:'ACTOR_CREW_ROLE_PILOT'}},vehicle:{state:{class_name:'SYNTHETIC_mock_transport',flight:{instruments:{speed:0}}}}};mockBridge.receive(mockFrame);mockTimer=setInterval(()=>mockBridge.receive(mockFrame),100);
+          mockServer=new TabletServer({getBridge:()=>mockBridge,getCatalog:()=>[],token:randomBytes(32).toString('hex'),host:'127.0.0.1',port:0});await mockServer.start();
+          mockWindow=new BrowserWindow({show:true,width:1024,height:768,title:'StarPanel isolated mock API test',webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}});
+          await mockWindow.loadURL('http://127.0.0.1:'+mockServer.port+'/#invite='+mockServer.createInvite().invite);
+          await new Promise(resolve=>setTimeout(resolve,3500));if(mockCalls.length)throw Error('Background tablet polling dispatched an action');
+          await mockWindow.webContents.executeJavaScript(`if(document.getElementById('radarSchedule')||document.getElementById('pulseInterval'))throw Error('Scheduled radar UI still present');const ping=document.querySelector('[data-action="v_invoke_ping"]');if(!ping||ping.disabled)throw Error('Explicit ping unavailable in mock');ping.click();`);
+          await new Promise(resolve=>setTimeout(resolve,3500));if(mockCalls.length!==1||mockCalls[0].method!=='TriggerGameAction'||mockCalls[0].request.action_name!=='v_invoke_ping')throw Error('Explicit ping was missing, repeated or replaced');
+          result.directActionCheck={transport:'isolated mock',backgroundCalls:0,explicitPresses:1,requests:1,noScheduledControl:true};
+        }finally{clearInterval(mockTimer);mockServer?.stop();mockWindow?.destroy();}
         if (result.ack.ok || result.before.stale || result.after.values.gear !== 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED' || result.cards !== 8) throw Error(JSON.stringify(result));
         win.show(); win.close();
         const trayChecks = {created: !tray.isDestroyed(), closeHides: !win.isDestroyed() && !win.isVisible(), bridgeContinues: bridge.running};

@@ -7,7 +7,7 @@ import {NetworkPanels} from '../src/network.mjs';
 import {Lines} from '../src/panel.mjs';
 import {encodeBios, BIOS_MAP} from '../src/dcsbios.mjs';
 const config = {fields: {speed: 'vehicle.state.flight.instruments.speed', gear: 'vehicle.state.flight.state.gear'}, buttons: {gear: 'v_deploy_landing_system'}};
-test('IP panels authenticate, receive subscriptions, and return actions over real TCP', async t => {
+test('IP panels authenticate and receive subscriptions but refuse simulator actions over real TCP', async t => {
   const bridge = new Bridge({config, game: {close() {}}, demo: true}); bridge.start();
   const token = 'a'.repeat(64); const network = new NetworkPanels(bridge, {token, host: '127.0.0.1', port: 0});
   t.after(() => {network.stop(); bridge.stop();}); await network.start();
@@ -23,7 +23,7 @@ test('IP panels authenticate, receive subscriptions, and return actions over rea
   await next(m => m.type === 'subscribed'); const frame = await next(m => m.type === 'telemetry');
   assert.deepEqual(Object.keys(frame.values), ['speed']); assert.equal(frame.source, 'demo');
   socket.write(JSON.stringify({v:1,type:'press',id:'tcp:1',session:frame.session,seq:frame.seq,button:'gear'})+'\n');
-  assert.equal((await next(m => m.type === 'ack')).ok, true); assert.equal(bridge.demoGear, true);
+  assert.equal((await next(m => m.type === 'ack')).ok, false); assert.equal(bridge.demoGear, false);
   assert.equal(network.status().clients[0].name, 'Flight display');
 });
 test('IP panels reject invalid and non-ASCII tokens without disclosing data', async t => {

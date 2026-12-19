@@ -14,9 +14,7 @@ export class Bridge extends EventEmitter {
     this.demoGear = false; this.demoLights = false;
     if (demo) this.game.call = async (method, req) => {
       if (method === 'ListTriggerableActions') return {actions: [...new Set([...Object.values(this.panel.config.buttons),...Object.values(this.panel.config.switches??{}).flatMap(r=>[r.onAction,r.offAction])])].filter(isApiAction).map(action_name=>({action_name}))};
-      if (req.action_name === config.buttons.gear) this.demoGear = !this.demoGear;
-      if (req.action_name === config.buttons.lights) this.demoLights = !this.demoLights;
-      return {status: 'TRIGGER_GAME_ACTION_STATUS_OK'};
+      throw Error('Simulator is read-only; action dispatch is disabled');
     };
   }
   log(message) { this.emit('log', {time: new Date().toISOString(), message}); }
@@ -54,6 +52,7 @@ export class Bridge extends EventEmitter {
       }, 100);
       void this.refreshActions();
     }
+    // Inventory refresh is read-only; never schedule TriggerGameAction here.
     this.actionTimer = setInterval(() => {if (this.panel.frame) void this.refreshActions();}, 10000);
     this.publishTimer = setInterval(() => {
       const packet = this.panel.packet(); this.emit('telemetry', packet);

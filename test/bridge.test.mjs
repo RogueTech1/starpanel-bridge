@@ -82,13 +82,13 @@ test('real gRPC transport streams frames, discovers actions and encodes commands
   assert.equal(atPath(frame, 'vehicle.state.flight.instruments.altitude'), null);
   assert.ok(catalog(root).some(row => row.path.includes('quantum_travel')));
 });
-test('simulator changes gear through same command path without game connection', async t => {
+test('simulator refuses explicit gear commands without changing generated state', async t => {
   const bridge = new Bridge({config, game: {close() {}}, demo: true});
   t.after(() => bridge.stop()); bridge.start();
   await new Promise(resolve => bridge.once('raw', resolve)); bridge.panel.packet();
-  assert.equal((await bridge.press('gear')).ok, true);
+  assert.equal((await bridge.press('gear')).ok, false);
   await new Promise(resolve => bridge.once('raw', resolve));
-  assert.equal(bridge.panel.frame.vehicle.state.flight.state.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED');
+  assert.equal(bridge.panel.frame.vehicle.state.flight.state.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED');
 });
 test('two serial panels subscribe independently and return button commands', async t => {
   const ports = new Map();
@@ -110,7 +110,7 @@ test('two serial panels subscribe independently and return button commands', asy
   assert.deepEqual(Object.keys(first.values), ['speed']); assert.deepEqual(second.values, {});
   ports.get('PANEL2').emit('data', Buffer.from(JSON.stringify({v: 1, type: 'press', id: 'board2:1', button: 'gear', session: second.session, seq: second.seq}) + '\n'));
   await new Promise(resolve => setImmediate(resolve));
-  assert.ok(ports.get('PANEL2').written.some(p => p.type === 'ack' && p.ok));
-  assert.equal(bridge.demoGear, true);
+  assert.ok(ports.get('PANEL2').written.some(p => p.type === 'ack' && !p.ok));
+  assert.equal(bridge.demoGear, false);
   bridge.detach('PANEL1'); assert.equal(bridge.devices.size, 1);
 });

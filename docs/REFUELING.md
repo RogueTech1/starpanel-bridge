@@ -18,10 +18,10 @@ Hydrogen and quantum fuel readouts describe the current ship's own tanks. They d
 
 Sources: [CIG DefenseCon 2956 ship Q&A](https://robertsspaceindustries.com/en/comm-link/engineering/21086-Q-A-DefenseCon-2956-New-Ships), [readable archived Q&A](https://starcitizen.tools/Comm-Link:Q%26A_-_DefenseCon_2956_New_Ships). The current workflow differs from the older [3.17 refueling guide](https://robertsspaceindustries.com/en/comm-link/transmission/18593-Alpha-317-Ship-To-Ship-Refueling), so old keybind instructions are not treated as API support.
 
-## Radar pulse and repeat
+## Manual radar pulse
 
-The tablet header offers **Radar ping** only when `v_invoke_ping` is advertised. Use **RADAR PULSE** to select Repeat off or repeat requests every **3, 5, 10, 15 or 20 seconds**. Selecting a repeat interval schedules its first request after that interval; the manual button can request an immediate pulse. Game cooldowns still determine whether an accepted request produces an actual pulse.
+The tablet offers a manual **Radar ping** only when `v_invoke_ping` is advertised. One explicit press sends at most one native request. Game availability and cooldown still determine whether the request produces a pulse.
 
-Repeat starts off, is local to the current browser tab and is not saved across reloads. It pauses for stale telemetry, paused controls, simulator mode, unsupported/on-foot context or missing ping availability. Hidden/backgrounding the cockpit, changing ship or changing stream session stops it. A rejected/uncertain request also stops repeat. Requests are never queued into catch-up bursts and pending manual controls take priority. There is no backend unattended ping job; the tray app can remain minimized while an active visible tablet runs the cadence.
+Scheduled repeat was removed following [CIG's 5.0 SDK game-action guidance](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/#game-actions): native actions must follow player input rather than timers or loops. Read-only telemetry refresh remains active. Earlier 0.17 preview installers contain the old repeat feature; they are not approved for timed live use. Keep those artifacts as historical evidence and use a corrected, exact green candidate before considering live input acceptance.
 
-Software tests cover every interval and the pause/reset rules. Browser command tests use a mocked game transport. No actual refueling, nozzle movement or radar emission is claimed from those tests.
+Regression checks cover background polling with zero requests, one explicit ping producing one request, read-only maintained-switch reports, and command-free simulation/replay. Browser action checks use an isolated mock transport. No actual refueling, nozzle movement or radar emission is claimed from them.

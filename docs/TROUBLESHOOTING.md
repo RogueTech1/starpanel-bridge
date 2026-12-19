@@ -20,7 +20,7 @@ Use the version-specific [telemetry setup and verification guide](TELEMETRY-SETU
 | LED off | Check fresh telemetry, the selected field, rule match and wiring. No match or stale data intentionally turns the chain off. Keep brightness/power within the actual module's requirements. |
 | Gear lamp red vs green | Inspect current raw gear state. Red means deployed; green means retracted; yellow is moving. Hardware acceptance tests briefly use explicitly simulated states, then restore real game data. |
 | No API inputs / legacy mapping disabled | LIVE 4.10.3 has no action RPCs. Keyboard mappings are disabled and rejected; choose advertised API actions on a compatible build. Readouts still work. |
-| Maintained switch does nothing | Inspect its status: missing feedback, moving gear, stale physical report, conflicting switches or disabled controls block synchronization. Uncertain results are not repeatedly toggled. |
+| Maintained switch does nothing | Position reports are read-only. Automatic synchronization is disabled; use an explicit momentary/tablet/PC control. |
 
 ## Wi-Fi setup page will not open
 

@@ -8,7 +8,7 @@ A landing-gear panel button may call an advertised deploy, retract or toggle API
 
 ## Configure inputs
 
-Use the current advertised actions in **I/O Reference** or the designer's API-action suggestions. For maintained switches, choose an ON action and a separate OFF action when available, plus fresh telemetry feedback. For example, use `v_power_set_on` / `v_power_set_off` or `v_deploy_landing_system` / `v_retract_landing_system` only on builds that advertise and accept them. A confirmed toggle can use the same action in both directions. Existing stabilization, stale-data, conflict, rate and uncertainty guards remain in force.
+Use current advertised actions in **I/O Reference** or the designer's suggestions. Each explicit momentary button/tablet/PC press may request one supported action. No game-action timers, automatic retries, queued macros or telemetry-driven position reconciliation are supported. Maintained-switch snapshots are retained as read-only diagnostics; they cannot initiate requests. This follows [CIG's SDK guidance](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/#game-actions). Read-only polling and output animation remain separate from action dispatch.
 
 ## Upgrade existing mappings
 

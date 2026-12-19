@@ -16,26 +16,9 @@ API mode is available for schemas with an action service. Only the currently adv
 
 ## Maintained switches
 
-Use **Add maintained switch** for physical ON/OFF switches. Closed to GND means ON. Configure:
+Maintained-switch position reports are now **read-only diagnostics**. Existing feedback and ON/OFF configuration is preserved, but entering a ship, receiving telemetry, reconnecting or repeated board reports never dispatches an action to match the switch. A mismatch is shown in **Maintained switches**. No automatic retry or deferred synchronization occurs.
 
-1. An advertised API action for ON and another for OFF. Use the same action only for a confirmed toggle with reliable feedback.
-2. A boolean or enumeration **Feedback field**.
-3. The exact game values corresponding to ON and OFF.
-
-Example power switch: feedback `vehicle.state.power.powerplants`, ON `true`, OFF `false`; use `v_power_set_on` and `v_power_set_off` only when advertised and accepted by the current build. If the physical switch is OFF and the observed ship power is ON, the bridge requests OFF. Game state must be observable; an unpopulated field cannot synchronize safely.
-
-Example gear switch: feedback `vehicle.state.flight.state.gear`, ON `VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED`, OFF `VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED`, with advertised `v_deploy_landing_system` and `v_retract_landing_system` actions. The bridge waits through `DEPLOYING` and `RETRACTING` before deciding whether another change is needed.
-
-The control algorithm:
-
-- Records switch positions reported by the board; ESP32 repeats them about every three seconds, Arduino cycles maintained inputs about every 300 ms.
-- Requires a report within ten seconds, fresh game telemetry, and an enabled control path.
-- Requires the chosen subsystem/vehicle message and configured ON/OFF value to be present. Non-optional protobuf booleans may default to false only inside a present parent message; absent subsystems stay unavailable.
-- Waits 250 ms for a stable mismatch. Moving-gear and unspecified values do not trigger a toggle.
-- Rejects simultaneous physical switches that disagree about the same feedback field.
-- Sends at most one command per observed mismatch, with a one-second synchronization cooldown. Then waits for the desired state; it does not continuously resend a toggle.
-
-If the game rejects an API action or the outcome is unknown, inspect **Maintained switches** and **Diagnostics**. Check action availability and game context and move the switch through a deliberate new position to start a new attempt. Repeated commands after an uncertain result are intentionally suppressed. Switching input authority while the game is busy can cause an immediate request once feedback becomes valid, so review physical positions before enabling controls.
+The board protocol currently repeats positions and does not reliably distinguish a fresh deliberate input from a periodic snapshot. Automatic reconciliation was therefore disabled to follow [CIG's direct-player-input guidance](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/#game-actions). Use a momentary button or explicit tablet/PC control for native actions. Future maintained-edge support needs an independently verified protocol before activation; existing designs are not silently converted into presses.
 
 ## LED rules
 

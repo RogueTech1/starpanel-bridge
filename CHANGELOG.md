@@ -2,6 +2,7 @@
 
 ## Unreleased — tablet instrument ordering
 
+- Remove scheduled radar actions and telemetry-driven maintained-switch dispatch to follow CIG's direct-player-input guidance. Preserve explicit supported single presses and read-only refresh/output behavior. Mark older preview artifacts as unsuitable for timed live use; require new exact CI evidence. Historical repeat/synchronization notes below describe removed behavior.
 - Add explicitly selected, user-named Ship/Foot instrument profiles with save/apply/update/rename/delete and isolated per-mode columns. Preserve existing preferences during migration, keep resets separate from saved copies and never infer craft identity or send game commands from layout operations.
 - Add an independently implemented read-only local logbook/replay page from PC screens and tablet navigation: synthetic fixture, sanitized browser-only import, timeline seek/play/pause/restart, explicit local save/delete and sanitized export. Keep gaps unavailable and replay separate from live actions; never store raw input or filenames. Document browser-origin persistence limits.
 - Add up to eight local tablet visual alerts for radar altitude (m), speed (m/s), hydrogen (%) and oxygen (%), with explicit inclusive thresholds, saved enabled state and simulation labels. Missing, stale, invalid and out-of-mode readings cannot trigger; fresh recovery resumes evaluation. Rules contain no captured values and never dispatch game commands.
