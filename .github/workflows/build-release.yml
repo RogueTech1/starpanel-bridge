@@ -1,31 +1,49 @@
-name: Build release artifacts
+name: Promote verified installer to draft release
 on:
   workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful canonical main build run ID
+        required: true
+      version:
+        description: Package version to promote (without v)
+        required: true
 permissions:
   contents: read
+  actions: read
 jobs:
-  windows:
-    runs-on: windows-latest
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - uses: astral-sh/setup-uv@v5
-      - run: npm ci
-      - run: npm test
-      - run: uv run --with platformio --with esptool==4.9.0 pio run -d firmware -e esp32s3 -e esp32 -e esp32c3 -e esp32s3-wifi -e esp32-wifi -e esp32c3-wifi -e esp32c3supermini -e esp32s2mini
-      - run: uv run --with platformio pio run -d firmware-dcsbios -e dcsbioskit-master -e mega-panel -e nano-panel -e mega-standalone -e nano-standalone -e uno-standalone -e leonardo-standalone -e micro-standalone -e promicro-standalone
-      - run: uv run --with platformio pio pkg install --global --tool 'platformio/tool-avrdude@~1.60300.0'
-      - run: npm run firmware:package
-      - run: node scripts/collect-licenses.mjs
-      - run: npm run dist
-      - shell: powershell
-        run: Get-FileHash dist/StarPanel-Bridge-Setup-*.exe -Algorithm SHA256 | Format-List | Out-File dist/installer-sha256.txt
-      - uses: actions/upload-artifact@v4
+      - name: Validate build origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.run_id }}
+        run: |
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]] || exit 1
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > run.json
+          node -e 'const r=require("./run.json");if(r.path!==".github/workflows/checks.yml"||r.head_branch!=="main"||r.event==="pull_request"||r.conclusion!=="success"||r.head_repository.full_name!==process.env.GITHUB_REPOSITORY)throw Error("Requires successful canonical main build")'
+      - uses: actions/download-artifact@v4
         with:
           name: StarPanel-Bridge-Windows
-          path: |
-            dist/StarPanel-Bridge-Setup-*.exe
-            dist/installer-sha256.txt
+          path: release-artifacts
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+      - name: Verify and create draft using the same artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          BUILD_RUN: ${{ inputs.run_id }}
+        run: |
+          cd release-artifacts
+          sha256sum --check SHA256SUMS.txt
+          cd ..
+          node -e 'const r=require("./run.json"),e=require("./release-artifacts/build-evidence.json");if(e.commit!==r.head_sha||e.version!==process.env.RELEASE_VERSION||!/^\d+\.\d+\.\d+$/.test(e.version))throw Error("Artifact provenance mismatch")'
+          SHA=$(node -p 'require("./run.json").head_sha')
+          printf 'Verified build: https://github.com/%s/actions/runs/%s\nCommit: %s\n\nReview build-evidence.json and SHA256SUMS.txt. See docs/CI-CD.md for rollback. Installer is unsigned.\n' "$GITHUB_REPOSITORY" "$BUILD_RUN" "$SHA" > release-notes.txt
+          gh release create "v$RELEASE_VERSION" release-artifacts/* --draft --target "$SHA" --title "StarPanel Bridge v$RELEASE_VERSION" --notes-file release-notes.txt

@@ -90,3 +90,29 @@ To remove the saved Windows user setting after closing the game/launcher:
 ```
 
 Remove the telemetry lines from your backed-up `user.cfg` if no longer wanted, then restart the relevant processes. Raw telemetry may contain a player name, balance, location, contract identifiers or shard identifiers. Keep logs/recordings private and use [sanitized data workflows](DATA-REUSE.md) before sharing. No credentials or captured player values are needed for these setup steps.
+
+## PTU passphrase research - 12 December 2026
+
+Maintainer/source evidence, not verified runtime: [SC Telemetry Deck v0.5.0-beta.1](https://github.com/Sokren/sc-telemetry-deck/releases/tag/v0.5.0-beta.1) reports a new **Game Telemetry Passphrase** game option. Its beta client sends the configured value as gRPC metadata `authorization: Bearer <passphrase>`. The maintainer explicitly says authentication has not been tested against the game because the listener remains absent, including checked file version **5.0.204.47090** (11 December). CIG currently lists PTU build **13416434**; this is not a successful connection test for that build.
+
+StarPanel v0.10.0 does not yet send this passphrase metadata. Treat optional per-channel authentication as a future compatibility requirement to validate when the listener returns. A passphrase cannot repair a closed TCP port. Keep credentials out of examples, exports, logs and the public repository. LIVE 4.10.3 is reported to remain read-only without a passphrase. No software or game settings were changed by this research check.
+
+## Telemetry restoration report - 18 December 2026
+
+**Official release confirmation:** [CIG's Alpha 5.0 LIVE release notes](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes/9313430) announce 5.0 on LIVE. The announcement excerpt does not establish the exact LIVE changelist or successful telemetry operation.
+
+**Maintainer runtime report:** [SC Telemetry Deck revision edf4454](https://github.com/Sokren/sc-telemetry-deck/tree/edf4454bb9cb55c6e42bf2cac51c859c4d43b2a4) reports the local API working again on **PTU 13461600 / 5.0.205.26720**, using the game passphrase. Its observed API table reports an unchanged schema and **191 actions**, up from the historical 112. This is upstream evidence, not a StarPanel local connection or hardware test. Some older paragraphs in that API guide still say no authentication; use the dated build row and current README's passphrase instructions for this build.
+
+StarPanel v0.10.0 still needs passphrase support and a reviewed action snapshot before claiming compatibility. Retrieve the passphrase from the game's options and keep it private. Do not assume the PTU changelist is the LIVE changelist or that all 191 listed actions succeed in every context. Production schema and firmware were not changed by this monitoring update.
+
+## StarPanel 0.10.1 passphrase setup
+
+Open **Diagnostics → Game telemetry passphrase**, paste the value from Star Citizen's **Game Telemetry Passphrase** option, then choose **Save passphrase & reconnect**. The field clears after saving; the app only displays whether a value is saved. Use **Remove saved passphrase** for older game builds or to forget it.
+
+The desktop app encrypts the saved passphrase with Electron safeStorage (Windows DPAPI) in this Windows account's private application settings. It is not included in panel exports, board programming, snapshots, or example configurations. The game connection sends it as `authorization: Bearer <passphrase>` on the telemetry stream and both action RPCs. Authentication refusal displays a generic message. Keep the game API on loopback. An authenticated local test server verifies transport behavior; successful connection to a particular LIVE build still requires a runtime test.
+
+This release retains the existing LIVE 4.10.3 descriptor and its read-only action capability. Passphrase support enables authenticated readouts; it does not by itself claim the new LIVE 5.0 action schema has been validated.
+
+## StarPanel 0.11 tablet interface
+
+The 5.0 schema profile exposes the reviewed 174 game catalog entries plus computed readouts and discovers actions from the running game. Enable the local tablet server in Diagnostics for the [iPad cockpit interface](TABLET-INTERFACE.md). Authentication stays on the PC; tablet pairing uses a separate key.

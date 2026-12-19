@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+const version=JSON.parse(fs.readFileSync('package.json')).version;
+const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const tests=Number(fs.readFileSync('validation/verify.txt','utf8').match(/# tests (\d+)/)?.[1]);
+if(!tests)throw Error('Verified test count missing');
+const smoke=JSON.parse(fs.readFileSync('validation/packaged/desktop-smoke.json'));
+if(!smoke.packaged||smoke.errors.length||!smoke.screenCheck?.cards)throw Error('Packaged smoke evidence missing');
+const installerLifecycle=JSON.parse(fs.readFileSync('validation/installer-lifecycle.json'));
+if(!installerLifecycle.installedEntryPointSmoke||!installerLifecycle.silentUninstall||!installerLifecycle.settingsPreserved)throw Error('Installer lifecycle evidence missing');
+const firmware=fs.readdirSync('firmware-images').filter(f=>fs.existsSync('firmware-images/'+f+'/manifest.json')).map(profile=>({profile,...JSON.parse(fs.readFileSync('firmware-images/'+profile+'/manifest.json'))}));
+if(firmware.length!==17)throw Error('Expected 17 firmware profiles');
+const evidence={format:'starpanel-build-1',version,commit,run:process.env.GITHUB_RUN_ID??null,runAttempt:process.env.GITHUB_RUN_ATTEMPT??null,node:process.version,platform:process.platform,tests,installerLifecycle,packagedSmoke:{passed:true,screenCards:smoke.screenCheck.cards,trayChecks:smoke.trayChecks},firmware};
+fs.writeFileSync('dist/build-evidence.json',JSON.stringify(evidence,null,2)+'\n');
+const names=[`StarPanel-Bridge-Setup-${version}.exe`,'firmware-images.zip','build-evidence.json'];
+fs.writeFileSync('dist/SHA256SUMS.txt',names.map(name=>createHash('sha256').update(fs.readFileSync('dist/'+name)).digest('hex')+'  '+name).join('\n')+'\n');
+console.log(`Recorded ${tests} tests, packaged smoke, ${firmware.length} firmware profiles and artifact checksums for ${commit}.`);

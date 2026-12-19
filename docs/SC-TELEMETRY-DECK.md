@@ -4,7 +4,7 @@ Reviewed **26 November 2026**, pinned to [Sokren/sc-telemetry-deck commit f6e8fe
 
 ## What the crawl covered
 
-Inspected the README, observed game API documentation, schema/update notes, descriptor, action snapshot, ship function/state handling, display readers, web API contract and setup UI. No upstream programs were executed. No player capture, executable, UI artwork or implementation was copied into StarPanel. Upstream lists its license as **To be decided**; this reference links to the original sources instead of vendoring them.
+Inspected the README, observed game API documentation, schema/update notes, descriptor, action snapshot, ship function/state handling, display readers, web API contract and setup UI. No upstream programs were executed. No player capture, executable, UI artwork or implementation was copied into StarPanel. At the reviewed November 26 revision, upstream listed its license as **To be decided**; this reference links to the original sources instead of vendoring them. See the dated license update below.
 
 Primary references at the reviewed revision:
 
@@ -15,6 +15,9 @@ Primary references at the reviewed revision:
 - [Stateful ship action reference](https://github.com/Sokren/sc-telemetry-deck/blob/f6e8fe8a71c2bd07724f5e2fe8b803da9d2a0d66/src/ship/functions.ts)
 - [Web API: a separate application API](https://github.com/Sokren/sc-telemetry-deck/blob/f6e8fe8a71c2bd07724f5e2fe8b803da9d2a0d66/docs/api/web-app-api.md)
 
+## Upstream license update - 2 December 2026
+
+Repository evidence: upstream [commit 14a7dcf](https://github.com/Sokren/sc-telemetry-deck/commit/14a7dcf44d94c9154e66ddb0f6a0582e6e054c2d) adds an MPL-2.0 LICENSE and package metadata. Its README separately reserves the project logo and icons; do not treat those assets as MPL-covered. This changes the previously undecided upstream licensing status, not game API availability. No upstream implementation or artwork was imported into StarPanel by this update. The intervening commits contain branding and licensing changes, with no game schema or listener restoration change. Official PTU remains 13329268; runtime restoration is not established by this license change.
 ## Comparison with StarPanel
 
 | Reference | Catalog entries | Result |
@@ -103,3 +106,17 @@ node scripts/compare-telemetry.mjs schema/local.desc validation/sc-telemetry-dec
 The comparison tool reads definitions only and does not connect to the game or execute upstream code. It compares catalog metadata and service names/signatures, not full protobuf wire compatibility or every nested repeated-message definition. For future updates, extract a descriptor from your own matching game build, inspect tag/type/enum changes, and record actual listener/stream/action results separately. Upstream's extraction utilities are linked for reference; obtain permission/a suitable license before redistributing its implementation.
 
 SC Telemetry Deck's HTTP port **8743**, REST routes, SSE events and bearer token belong to that application. They are not extra CIG RPCs or StarPanel endpoints. StarPanel does not require installing it, opening its LAN access or importing its tokens. Keep our [activation guide](TELEMETRY-SETUP.md), [advanced board protocol](PROGRAMMING.md) and [privacy audit](PRIVACY-AUDIT.md) together when sharing this research.
+
+## PTU passphrase research - 12 December 2026
+
+Maintainer/source evidence, not verified runtime: [SC Telemetry Deck v0.5.0-beta.1](https://github.com/Sokren/sc-telemetry-deck/releases/tag/v0.5.0-beta.1) reports a new **Game Telemetry Passphrase** game option. Its beta client sends the configured value as gRPC metadata `authorization: Bearer <passphrase>`. The maintainer explicitly says authentication has not been tested against the game because the listener remains absent, including checked file version **5.0.204.47090** (11 December). CIG currently lists PTU build **13416434**; this is not a successful connection test for that build.
+
+StarPanel v0.10.0 does not yet send this passphrase metadata. Treat optional per-channel authentication as a future compatibility requirement to validate when the listener returns. A passphrase cannot repair a closed TCP port. Keep credentials out of examples, exports, logs and the public repository. LIVE 4.10.3 is reported to remain read-only without a passphrase. No software or game settings were changed by this research check.
+
+## Telemetry restoration report - 18 December 2026
+
+**Official release confirmation:** [CIG's Alpha 5.0 LIVE release notes](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes/9313430) announce 5.0 on LIVE. The announcement excerpt does not establish the exact LIVE changelist or successful telemetry operation.
+
+**Maintainer runtime report:** [SC Telemetry Deck revision edf4454](https://github.com/Sokren/sc-telemetry-deck/tree/edf4454bb9cb55c6e42bf2cac51c859c4d43b2a4) reports the local API working again on **PTU 13461600 / 5.0.205.26720**, using the game passphrase. Its observed API table reports an unchanged schema and **191 actions**, up from the historical 112. This is upstream evidence, not a StarPanel local connection or hardware test. Some older paragraphs in that API guide still say no authentication; use the dated build row and current README's passphrase instructions for this build.
+
+StarPanel v0.10.0 still needs passphrase support and a reviewed action snapshot before claiming compatibility. Retrieve the passphrase from the game's options and keep it private. Do not assume the PTU changelist is the LIVE changelist or that all 191 listed actions succeed in every context. Production schema and firmware were not changed by this monitoring update.

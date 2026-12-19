@@ -14,6 +14,9 @@ export function atPath(value, path) {
 }
 
 export class Panel {
+  get frame(){if(!this._frame)return null;return Object.fromEntries(Object.entries(this._frame).filter(([key])=>this.now()-(this.sectionReceived?.get(key)??-Infinity)<=2000));}
+  set frame(value){this._frame=value;if(value===null)this.sectionReceived=new Map();}
+
   constructor({config, game, demo = false, allowActions = false, now = Date.now}) {
     const migrated=apiOnlyConfig(config);Object.assign(this, {config:migrated.config,disabledLegacyInputs:migrated.disabled,game,demo,allowActions,now});
     this.session = randomUUID();
@@ -22,7 +25,7 @@ export class Panel {
     this.error = 'Waiting for telemetry';
     this.switchStates=new Map();this.switchStatus={};this.reconciling=false;
   }
-  update(frame) { this.frame = frame; this.received = this.now(); this.error = null;void this.reconcile(); }
+  update(frame) { this.latestSections=new Set(Object.keys(frame)); this._frame = {...(this.frame??{}),...frame};for(const key of Object.keys(frame))this.sectionReceived.set(key,this.now()); this.received = this.now(); this.error = null;void this.reconcile(); }
   disconnect(message) { this.frame = null; this.received = null; this.actions.clear(); this.error = message; }
   packet() {
     const age = this.received === null ? null : Math.max(0, this.now() - this.received);
@@ -53,14 +56,15 @@ export class Panel {
     const action = this.config.buttons[cmd.button];
     return this.perform(action,reply);
   }
-  async perform(action,reply){
+  async perform(action,reply,{holdMs}={}){
+    if(holdMs!==undefined&&(!Number.isInteger(holdMs)||holdMs<1||holdMs>5000))return reply(false,'Hold duration must be 1–5000 milliseconds');
     if(!isApiAction(action))return reply(false,'API-only: keyboard emulation is not supported');
     if(!this.actions.has(action))return reply(false,'Action not advertised by current game');
     if (!this.demo && !this.allowActions) return reply(false, 'Read-only mode; start with --allow-actions');
     if (this.busy || this.now() - this.lastPress < 200) return reply(false, 'Rate limited');
     this.lastPress = this.now(); this.busy = true;
     try {
-      const result = await this.game.call('TriggerGameAction', {action_name: action});
+      const result = await this.game.call('TriggerGameAction', {action_name: action,...(holdMs===undefined?{}:{hold_ms:holdMs})});
       const ok = result.status === 'TRIGGER_GAME_ACTION_STATUS_OK';
       return reply(ok, ok ? 'RPC accepted; check telemetry for resulting state' : 'Game rejected action', result);
     } catch (err) {
@@ -76,6 +80,7 @@ export class Panel {
       if(this.now()-physical.received>10000){report('Physical panel offline');continue;}
       if(!this.demo&&!this.allowActions){report('Waiting for Enable controls');continue;}
       if(this.received===null||this.now()-this.received>2000){report('Waiting for fresh telemetry');continue;}
+      if(!this.latestSections?.has(rule.path.split('.')[0])){report('Waiting for current subsystem feedback');continue;}
       const vehicle=this.frame?.vehicle?.state;
       if(rule.path.startsWith('vehicle.')&&!vehicle){report('Waiting to enter a ship');continue;}
       const actual=atPath(this.frame,rule.path),desired=physical.state?rule.onValue:rule.offValue;

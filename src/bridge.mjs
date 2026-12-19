@@ -10,6 +10,7 @@ export class Bridge extends EventEmitter {
     super();
     this.panel = new Panel({config, game, demo, allowActions});
     this.game = game; this.demo = demo; this.Serial = Serial; this.devices = new Map(); this.running = false;
+    this.observedFrames=0;this.observedPaths=new Map();this.observedSince=Date.now();
     this.demoGear = false; this.demoLights = false;
     if (demo) this.game.call = async (method, req) => {
       if (method === 'ListTriggerableActions') return {actions: [...new Set([...Object.values(this.panel.config.buttons),...Object.values(this.panel.config.switches??{}).flatMap(r=>[r.onAction,r.offAction])])].filter(isApiAction).map(action_name=>({action_name}))};
@@ -26,7 +27,8 @@ export class Bridge extends EventEmitter {
       if (this.running) {this.actionDetails=(actions.actions??[]).filter(a=>isApiAction(a.action_name));this.panel.actions = new Set(this.actionDetails.map(a => a.action_name));}
     } catch (err) { this.actionDetails=[];this.panel.actions.clear(); this.log(`Actions unavailable: ${err.message}`); }
   }
-  receive(frame) { this.panel.update(frame); this.emit('raw', frame); }
+  observation(){const seconds=(Date.now()-this.observedSince)/1000;return{frames:this.observedFrames,fps:seconds>0?this.observedFrames/seconds:0,paths:this.observedPaths.size,sections:[...new Set([...this.observedPaths.keys()].map(p=>p.split('.')[0]))]};}
+  receive(frame) { this.observedFrames++;const walk=(v,p='')=>{if(v&&typeof v==='object'&&!Array.isArray(v)){for(const[k,x]of Object.entries(v))walk(x,p?p+'.'+k:k);}else if(this.observedPaths.size<2048||this.observedPaths.has(p))this.observedPaths.set(p,{type:Array.isArray(v)?'array':typeof v});};walk(frame);this.panel.update(frame); this.emit('raw', frame); }
   start() {
     this.running = true;
     const connect = () => {
@@ -48,7 +50,7 @@ export class Bridge extends EventEmitter {
         this.receive({vehicle: {state: {lights_enabled: this.demoLights, flight: {
           state: {gear: this.demoGear ? 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED' : 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED'},
           instruments: {speed: Math.round(120 + 40 * Math.sin(t)), altitude: Math.round(800 + 50 * Math.sin(t / 3)), radar_altitude: 120}
-        }}}, weapons:{weapons:[{name:'Simulator weapon A',ready_to_fire:true},{name:'Simulator weapon B',ready_to_fire:Math.sin(t)>0}],countermeasures:[{type:'COUNTERMEASURE_TYPE_DECOY',amount:32},{type:'COUNTERMEASURE_TYPE_NOISE',amount:3}]}, actor: {vitals: {health: {current: 100}, oxygen: {current: 100}}}});
+        }}}, weapons:{weapons:[{name:'Simulator weapon A',ready_to_fire:true},{name:'Simulator weapon B',ready_to_fire:Math.sin(t)>0}],countermeasures:[{type:'COUNTERMEASURE_TYPE_DECOY',amount:32},{type:'COUNTERMEASURE_TYPE_NOISE',amount:3}]}, actor: {state:{locomotion:'ACTOR_LOCOMOTION_STATE_SEATED',crew_role:'ACTOR_CREW_ROLE_PILOT',operator_mode:'ACTOR_OPERATOR_MODE_FLIGHT'},vitals: {health: {current: 100}, oxygen: {current: 100}}}});
       }, 100);
       void this.refreshActions();
     }

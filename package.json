@@ -1,6 +1,6 @@
 {
   "name": "starpanel-bridge",
-  "version": "0.10.0",
+  "version": "0.17.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -22,6 +22,7 @@
     "@grpc/grpc-js": "1.14.7",
     "esptool-js": "^0.7.1",
     "protobufjs": "8.8.1",
+    "qrcode": "1.5.4",
     "serialport": "13.0.0"
   },
   "devDependencies": {
@@ -39,10 +40,12 @@
   },
   "overrides": {
     "@electron/universal": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.19"
     },
     "app-builder-lib": {
-      "minimatch": "11.0.1"
-    }
+      "minimatch": "11.0.19",
+      "semver": "7.8.6"
+    },
+    "tar": "8.1.10"
   }
 }

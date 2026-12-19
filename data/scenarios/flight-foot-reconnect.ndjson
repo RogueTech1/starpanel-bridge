@@ -1,0 +1,6 @@
+{"offset_ms":0,"frame":{"actor":{"state":{"locomotion":"ACTOR_LOCOMOTION_STATE_SEATED","crew_role":"ACTOR_CREW_ROLE_PILOT","operator_mode":"ACTOR_OPERATOR_MODE_FLIGHT"},"vitals":{"health":{"current":100}}},"vehicle":{"state":{"class_name":"MISC_Starlite","flight":{"state":{"gear":"VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED"},"instruments":{"speed":0,"altitude":3.4028234663852886e38}}}}}}
+{"offset_ms":200,"frame":{"vehicle":{"state":{"class_name":"MISC_Starlite","flight":{"state":{"gear":"VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING"},"instruments":{"speed":12,"radar_altitude":32}}}}}}
+{"offset_ms":400,"frame":{"actor":{"state":{"locomotion":"ACTOR_LOCOMOTION_STATE_ON_FOOT","crew_role":"ACTOR_CREW_ROLE_CREW"},"vitals":{"health":{"current":98}}}}}
+{"offset_ms":2600,"frame":{"actor":{"state":{"locomotion":"ACTOR_LOCOMOTION_STATE_EVA"},"vitals":{"health":{"current":97},"oxygen":{"current":85}}}}}
+{"offset_ms":2800,"disconnect":true}
+{"offset_ms":3000,"reconnect":true,"frame":{"actor":{"state":{"locomotion":"ACTOR_LOCOMOTION_STATE_SEATED","crew_role":"ACTOR_CREW_ROLE_PILOT","operator_mode":"ACTOR_OPERATOR_MODE_FLIGHT"}},"vehicle":{"state":{"class_name":"MISC_Starlite","flight":{"state":{"gear":"VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"},"instruments":{"speed":150}}}}}}

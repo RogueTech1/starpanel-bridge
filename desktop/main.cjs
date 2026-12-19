@@ -1,4 +1,4 @@
-const {app, BrowserWindow, ipcMain, Tray, Menu, dialog, shell, clipboard} = require('electron');
+const {app, BrowserWindow, ipcMain, Tray, Menu, dialog, shell, clipboard, safeStorage} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -28,6 +28,20 @@ let settings = {demo: false, ports: []};
 try {settings = {...settings, ...JSON.parse(fs.readFileSync(settingsPath))};} catch {}
 if (!Array.isArray(settings.ports)) settings.ports = [];
 if (typeof settings.networkToken !== 'string' || settings.networkToken.length !== 64) settings.networkToken = randomBytes(32).toString('hex');
+let gamePassphrase='';
+let tablet,TabletServer,displayServer,displayStart;
+const displayWindows=new Set();
+async function openDisplay(view){
+ if(displayWindows.size>=8)throw Error('Close an existing telemetry screen before opening another');
+ if(!['auto','ship','foot'].includes(view))throw Error('Invalid screen view');
+ if(!displayStart)displayStart=(async()=>{displayServer=new TabletServer({getBridge:()=>bridge,getCatalog:()=>catalog(schema),token:randomBytes(32).toString('hex'),host:'127.0.0.1',port:0,readOnlyOnly:true});await displayServer.start();})().catch(error=>{displayStart=null;throw error;});
+ await displayStart;
+ const screen=new BrowserWindow({width:1200,height:800,minWidth:640,minHeight:480,show:!smoke,title:'StarPanel Telemetry Screen',backgroundColor:'#101722',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,partition:smoke?'starpanel-display-smoke':'persist:starpanel-displays'}});
+ displayWindows.add(screen);screen.setMenuBarVisibility(false);screen.on('closed',()=>displayWindows.delete(screen));screen.webContents.setWindowOpenHandler(()=>({action:'deny'}));screen.webContents.on('will-navigate',event=>event.preventDefault());
+ const {invite}=displayServer.createInvite({readOnly:true});await screen.loadURL('http://127.0.0.1:'+displayServer.port+'/screen?view='+view+'#invite='+invite);
+ return {readOnly:true,message:'Screen opened. Move it to another monitor and choose Fullscreen.'};
+}
+async function restartTablet(){tablet?.stop();tablet=null;if(!settings.tabletEnabled)return;tablet=new TabletServer({getBridge:()=>bridge,getCatalog:()=>catalog(schema),token:settings.tabletToken});try{await tablet.start();}catch{log({message:'Tablet server could not start. Port 2944 may be in use.'});}}
 let networkGeneration = 0, networkTask = Promise.resolve();
 function restartNetwork() {
   const generation = ++networkGeneration;
@@ -68,7 +82,9 @@ function start(demo) {
   bridge?.stop();
   const config = JSON.parse(fs.readFileSync(configPath));
   if(smoke)config.buttons={gear:'v_deploy_landing_system',lights:'v_lights',flashlight:'pl_toggle_flashlight'};
-  bridge = new Bridge({config, game: demo ? {close() {}} : new Game(schema,localEndpoint(settings.telemetryPort??2942)), demo});
+  const game=demo?{close(){}}:new Game(schema,localEndpoint(settings.telemetryPort??2942),gamePassphrase);
+  const allowActions=!demo&&!smoke&&!liveCheck&&game.supports('TriggerGameAction');
+  bridge = new Bridge({config, game, demo, allowActions});
   bridge.on('log', log);
   bridge.start();
   for (const port of settings.ports) {
@@ -82,9 +98,12 @@ function start(demo) {
 }
 app.whenReady().then(async () => {
   ({Game, loadSchema} = await import('../src/game.mjs'));
+  if(settings.gamePassphraseEncrypted){try{gamePassphrase=safeStorage.decryptString(Buffer.from(settings.gamePassphraseEncrypted,'base64'));}catch{log({message:'Saved game passphrase could not be decrypted. Enter it again.'});}}
   ({localEndpoint}=await import('../src/endpoint.mjs'));
   try{localEndpoint(settings.telemetryPort??2942);}catch{settings.telemetryPort=2942;}
   ({Bridge} = await import('../src/bridge.mjs'));
+  ({TabletServer}=await import('../src/tablet-server.mjs'));
+  if(typeof settings.tabletToken!=='string'||settings.tabletToken.length!==64)settings.tabletToken=randomBytes(32).toString('hex');
   ({NetworkPanels} = await import('../src/network.mjs'));
   ({validateProfile,compileProfile,BOARDS,isAvr,ensureUniqueSlaveAddress} = await import('../src/profiles.mjs'));
   ({flashAvr,flashMaster}=await import('../src/avr.mjs'));
@@ -94,9 +113,11 @@ app.whenReady().then(async () => {
   const {describeOutput}=await import('../src/io-descriptions.mjs');
   const {assertApiAction}=await import('../src/api-only.mjs');
   ({SerialPort: ports} = await import('serialport'));
-  const local = smoke ? (app.isPackaged ? path.join(process.resourcesPath,'schema/ptu.desc') : path.join(base,'schema/local.desc')) : (app.isPackaged ? path.join(process.resourcesPath, 'schema/telemetry.desc') : path.join(base, 'schema/live/sc_extrait.desc'));
+  const profile5=settings.gameProfile==='5.0'||(settings.gameProfile===undefined&&Boolean(gamePassphrase));
+  const local = (profile5&&!smoke)?(app.isPackaged?path.join(process.resourcesPath,'schema/ptu.desc'):path.join(base,'schema/local.desc')): smoke ? (app.isPackaged ? path.join(process.resourcesPath,'schema/ptu.desc') : path.join(base,'schema/local.desc')) : (app.isPackaged ? path.join(process.resourcesPath, 'schema/telemetry.desc') : path.join(base, 'schema/live/sc_extrait.desc'));
   schema = loadSchema(fs.existsSync(local) ? local : path.join(base, 'vendor/sc-telemetry-deck/schema/sc_extrait.desc'));
   start(!liveCheck&&(process.argv.includes('--demo') || settings.demo === true));
+  await restartTablet();
   tray = new Tray(path.join(__dirname, 'assets/icon.ico'));
   tray.on('double-click', openWindow); tray.on('click', openWindow);
   updateTray(); trayTimer = setInterval(updateTray, 1000);
@@ -111,7 +132,7 @@ app.whenReady().then(async () => {
   win.webContents.on('will-navigate', event => event.preventDefault());
   win.loadFile(path.join(__dirname, 'index.html'));
   ipcMain.handle('snapshot', () => ({...bridge.status(), raw: bridge.panel.frame, logs,apiEndpoint:localEndpoint(settings.telemetryPort??2942),
-    flash:flashState,
+    gameProfile:settings.gameProfile??(gamePassphrase?'5.0':'4.10.3'),tablet:{...tablet?.status(),enabled:settings.tabletEnabled===true},observation:bridge.observation(),gamePassphraseSaved:Boolean(gamePassphrase),flash:flashState,
     network: {...(network?.status() ?? {listening: false, port: 2943, clients: []}), enabled: settings.networkEnabled === true,
       addresses: Object.values(os.networkInterfaces()).flat().filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a.address).sort((a,b)=>Number(privateAddress(b))-Number(privateAddress(a)))}}));
   ipcMain.handle('network', async (_event, enabled) => {
@@ -120,6 +141,22 @@ app.whenReady().then(async () => {
   });
   ipcMain.handle('network-token', () => settings.networkToken);
   ipcMain.handle('telemetry-port',(_event,port)=>{if(flashing)throw Error('Wait for firmware upload to finish');const endpoint=localEndpoint(port);settings.telemetryPort=port;saveSettings();start(bridge.demo);return 'API client reconnected to '+endpoint+'. Game settings were not changed.';});
+  ipcMain.handle('game-passphrase',(_event,value)=>{
+    if(flashing)throw Error('Wait for firmware upload to finish');
+    if(typeof value!=='string'||value.length>4096||/[^\x20-\x7e]/.test(value))throw Error('Enter a valid telemetry passphrase');
+    const next=value.trim();
+    if(next&&!safeStorage.isEncryptionAvailable())throw Error('Windows credential encryption is unavailable');
+    const previous=settings.gamePassphraseEncrypted;
+    if(next)settings.gamePassphraseEncrypted=safeStorage.encryptString(next).toString('base64');else delete settings.gamePassphraseEncrypted;
+    try{saveSettings();}catch{if(previous)settings.gamePassphraseEncrypted=previous;else delete settings.gamePassphraseEncrypted;throw Error('Could not save the game passphrase');}
+    gamePassphrase=next;start(bridge.demo);return next?'Passphrase saved securely. Game connection restarted.':'Passphrase removed. Game connection restarted.';
+  });
+  ipcMain.handle('open-display',(_event,view)=>openDisplay(view));
+  ipcMain.handle('tablet-enable',async(_event,enabled)=>{if(typeof enabled!=='boolean')throw Error('Invalid setting');settings.tabletEnabled=enabled;saveSettings();await restartTablet();return tablet?.status()??{listening:false};});
+  ipcMain.handle('tablet-qr',async(_event,address)=>{if(!tablet?.listening)throw Error('Enable local tablet sharing first');const addresses=Object.values(os.networkInterfaces()).flat().filter(a=>a&&a.family==='IPv4'&&!a.internal).map(a=>a.address);if(!addresses.includes(address))throw Error('Choose a current PC network address');const {invite,expires}=tablet.createInvite();const url='http://'+address+':'+tablet.port+'/#invite='+invite;const image=await require('qrcode').toDataURL(url,{width:360,margin:4,errorCorrectionLevel:'M'});return{image,expires,address:'http://'+address+':'+tablet.port};});
+  ipcMain.handle('tablet-token',()=>settings.tabletToken);
+  ipcMain.handle('tablet-reset',async()=>{settings.tabletToken=randomBytes(32).toString('hex');saveSettings();await restartTablet();return 'Pairing key rotated; existing tablet sessions revoked.';});
+  ipcMain.handle('game-profile',(_event,value)=>{if(flashing)throw Error('Wait for upload');if(!['5.0','4.10.3'].includes(value))throw Error('Invalid schema profile');settings.gameProfile=value;const file=value==='5.0'?(app.isPackaged?path.join(process.resourcesPath,'schema/ptu.desc'):path.join(base,'schema/local.desc')):(app.isPackaged?path.join(process.resourcesPath,'schema/telemetry.desc'):path.join(base,'schema/live/sc_extrait.desc'));schema=loadSchema(file);saveSettings();start(bridge.demo);return 'Game schema changed; live controls enabled when supported.';});
   ipcMain.handle('panels',()=>panels);
   const {hardwareLibrary}=await import('../src/hardware-library.mjs');
   ipcMain.handle('hardware',()=>({boards:BOARDS,library:hardwareLibrary()}));
@@ -138,7 +175,7 @@ app.whenReady().then(async () => {
     const data=JSON.parse(fs.readFileSync(result.filePaths[0]));if(data.format!=='starpanel-1')throw Error('Unsupported design format');
     validateProfile(data.panel,new Set(catalog(schema).map(f=>f.path)));return data.panel;
   });
-  const links={docs:'https://github.com/RogueTech1/starpanel-bridge#readme',issues:'https://github.com/RogueTech1/starpanel-bridge/issues',dcsbioskit:'https://dcsbioskit.com/',dcsbios:'https://github.com/DCS-Skunkworks/dcs-bios',releases:'https://github.com/RogueTech1/starpanel-bridge/releases'};
+  const links={citizenTelemetry:'https://github.com/sammgelfond/citizen-telemetry',tabletDeck:'https://nodiecode.github.io/tablet-deck/',bort:'https://github.com/charliefoxtwo/Bort',docs:'https://github.com/RogueTech1/starpanel-bridge#readme',issues:'https://github.com/RogueTech1/starpanel-bridge/issues',dcsbioskit:'https://dcsbioskit.com/',dcsbios:'https://github.com/DCS-Skunkworks/dcs-bios',releases:'https://github.com/RogueTech1/starpanel-bridge/releases'};
   ipcMain.handle('help',async(_event,key)=>{if(key==='offline'){await shell.openPath(app.isPackaged?path.join(process.resourcesPath,'docs'):path.join(base,'docs'));return;}if(!Object.hasOwn(links,key))throw Error('Unknown help link');await shell.openExternal(links[key]);});
   ipcMain.handle('enable-telemetry',async()=>{
     const {execFile}=require('node:child_process');
@@ -194,6 +231,7 @@ app.whenReady().then(async () => {
     if(flashing)throw Error('An upload is already running');
     if(!(settings.masterPorts??[]).includes(port))throw Error('Connect this port as DCSBIOSKit Main / Master Controller first');
     if(!(await ports.list()).some(p=>p.path===port))throw Error('Selected master port is disconnected');
+    const controlsBeforeUpload=bridge.panel.allowActions;
     flashing=true;bridge.panel.allowActions=false;flashState={busy:true,log:['Uploading master routing firmware; live controls disabled.']};
     try{
       const serial=bridge.devices.get(port)?.port;
@@ -203,7 +241,7 @@ app.whenReady().then(async () => {
       const tools=app.isPackaged?path.join(process.resourcesPath,'tools/avrdude'):path.join(base,'tools/avrdude');
       const result=await flashMaster({root,tools,port,confirmed:true,progress:message=>{flashState.log.push(message);flashState.log=flashState.log.slice(-80);}});
       await new Promise(resolve=>setTimeout(resolve,1200));bridge.attach(port,'dcsbios-master');flashState.log.push(result.message);return result;
-    }catch(e){flashState.log.push(e.message);throw e;}finally{flashing=false;flashState.busy=false;}
+    }catch(e){flashState.log.push(e.message);throw e;}finally{bridge.panel.allowActions=controlsBeforeUpload;flashing=false;flashState.busy=false;}
   });
   ipcMain.handle('ports', () => ports.list());
   ipcMain.handle('wifi-setup',(_event,port)=>{const d=bridge.devices.get(port);if(!d||d.protocol==='dcsbios'||!d.port?.isOpen)throw Error('Connect the ESP32 with USB JSON first');bridge.send(d,{v:1,type:'wifi_setup'});return 'Setup requested. Connect to the StarPanel Wi-Fi network (password StarPanel123), then open http://192.168.4.1/';});
@@ -221,7 +259,7 @@ app.whenReady().then(async () => {
   });
   ipcMain.handle('input-reference',()=>JSON.parse(fs.readFileSync(path.join(__dirname,'assets/input-reference.json'))));
   ipcMain.handle('mode', (_event, demo) => {if (typeof demo !== 'boolean') throw Error('Invalid mode'); start(demo);});
-  ipcMain.handle('arm', (_event, enabled) => {if (typeof enabled !== 'boolean') throw Error('Invalid state');if(enabled&&!bridge.status().inputsSupported)throw Error('This game version exposes read-only telemetry');bridge.panel.allowActions = enabled;});
+  ipcMain.handle('arm', (_event, enabled) => {if(flashing)throw Error('Controls are temporarily paused during firmware upload');if (typeof enabled !== 'boolean') throw Error('Invalid state');if(enabled&&!bridge.status().inputsSupported)throw Error('This game version exposes read-only telemetry');bridge.panel.allowActions = enabled;});
   ipcMain.handle('device', async (_event, port, attach, protocol = 'json') => {
     if(flashing)throw Error('Wait for firmware upload to finish');
     if (typeof port !== 'string' || typeof attach !== 'boolean') throw Error('Invalid device');
@@ -282,6 +320,11 @@ app.whenReady().then(async () => {
         const result = await win.webContents.executeJavaScript(`(async () => {
           await window.bridge.mode(true);
           await new Promise(resolve => setTimeout(resolve, 700));
+          for(const [id,title]of [['home','Overview'],['game','Game connection'],['tablet','Tablet cockpit'],['screens','Telemetry screens'],['panels','Devices & controls'],['raw','Diagnostics']]){document.querySelector('nav [data-tab="'+id+'"]').click();if(document.querySelectorAll('.tab:not(.hidden)').length!==1||document.getElementById(id).classList.contains('hidden')||document.getElementById('pageTitle').textContent!==title||document.querySelectorAll('nav [aria-current="page"]').length!==1)throw Error('Workbench navigation failed: '+id);}
+          document.querySelector('nav [data-tab="home"]').click();document.querySelector('#home [data-go="tablet"]').click();if(document.getElementById('tablet').classList.contains('hidden'))throw Error('Home tablet shortcut failed');
+          if(document.getElementById('gamePassphrase').closest('.tab').id!=='game'||document.getElementById('tabletQrGenerate').closest('.tab').id!=='tablet')throw Error('Setup tools are not in dedicated pages');
+          document.dispatchEvent(new KeyboardEvent('keydown',{key:'1',ctrlKey:true,bubbles:true}));if(document.getElementById('home').classList.contains('hidden'))throw Error('Workbench shortcut failed');
+          const screenReply=await window.bridge.openDisplay('auto');if(!screenReply.readOnly)throw Error('Screen is not read-only');
           const before = await window.bridge.snapshot();
           const ack = await window.bridge.press('gear');
           await new Promise(resolve => setTimeout(resolve, 300));
@@ -360,6 +403,12 @@ app.whenReady().then(async () => {
           return {before: before.packet, after: after.packet, ack, fieldCount: fields.length, portCount: ports.length,
             cards: document.querySelectorAll('.value').length, status: document.getElementById('status').textContent,designerSaved:true,inputRows,outputRows,liveRows};
         })()`);
+        const display=[...displayWindows][0];display.webContents.on('console-message',event=>{if(/Error|Uncaught/.test(event.message))errors.push(event.message);});display.show();
+        await new Promise(resolve=>setTimeout(resolve,1000));
+        const screenCheck=await display.webContents.executeJavaScript(`({cards:document.querySelectorAll('.display-card').length,status:document.getElementById('screenStatus').textContent,controls:document.querySelectorAll('[data-action]').length})`);
+        await display.webContents.executeJavaScript(`document.getElementById('editScreen').click();if(document.getElementById('screenOptions').classList.contains('hidden')||!document.querySelectorAll('#screenChecks input').length)throw Error('Screen card options missing');document.getElementById('screenColumns').value='2';document.getElementById('screenColumns').dispatchEvent(new Event('change'));if(document.getElementById('screenGroups').dataset.columns!=='2')throw Error('Screen column selection failed');document.getElementById('screenColumns').value='3';document.getElementById('screenColumns').dispatchEvent(new Event('change'));document.getElementById('editScreen').click();`);
+        if(!screenCheck.cards||screenCheck.status!=='SIMULATOR'||screenCheck.controls)throw Error('Telemetry screen rendering failed: '+JSON.stringify(screenCheck));
+        fs.writeFileSync(path.join(out,'desktop-screen.png'),(await display.webContents.capturePage()).toPNG());display.close();result.screenCheck=screenCheck;
         if (!result.ack.ok || result.before.stale || result.after.values.gear !== 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED' || result.cards !== 8) throw Error(JSON.stringify(result));
         win.show(); win.close();
         const trayChecks = {created: !tray.isDestroyed(), closeHides: !win.isDestroyed() && !win.isVisible(), bridgeContinues: bridge.running};
@@ -381,11 +430,12 @@ app.whenReady().then(async () => {
         await win.webContents.executeJavaScript(`document.dispatchEvent(new Event('open-master'));`);
         await new Promise(resolve=>setTimeout(resolve,250));
         fs.writeFileSync(path.join(out,'desktop-master.png'),(await win.webContents.capturePage()).toPNG());
+        for(const page of ['home','game','tablet','screens']){await win.webContents.executeJavaScript(`document.querySelector('nav [data-tab="${page}"]').click();window.scrollTo(0,0);`);await new Promise(resolve=>setTimeout(resolve,150));fs.writeFileSync(path.join(out,'desktop-'+page+'.png'),(await win.webContents.capturePage()).toPNG());}
         if (errors.length) throw Error(errors.join('\n'));
         console.log('DESKTOP_SMOKE_OK'); app.exit(0);
       } catch (err) {fs.writeFileSync(path.join(out, 'desktop-error.txt'), err.stack); console.error(err); app.exit(1);}
     });
   }
 });
-app.on('before-quit', () => {quitting = true; ++networkGeneration; network?.stop(); clearInterval(trayTimer); bridge?.stop(); tray?.destroy();});
+app.on('before-quit', () => {quitting = true; ++networkGeneration; network?.stop();tablet?.stop();displayServer?.stop(); clearInterval(trayTimer); bridge?.stop(); tray?.destroy();});
 app.on('window-all-closed', () => {});

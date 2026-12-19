@@ -4,6 +4,10 @@ Build physical Star Citizen cockpit panels with an installed Windows tray app, c
 
 [Download installer](https://github.com/RogueTech1/starpanel-bridge/releases/latest) · [Quick start](docs/QUICKSTART.md) · [Master/slave setup](docs/DCSBIOSKIT.md) · [Build from source](docs/REPRODUCING.md) · [Privacy audit](docs/PRIVACY-AUDIT.md)
 
+## PC, tablet and second-monitor displays
+
+Use the task-based [PC workbench](docs/PC-INTERFACE.md) to connect the game, pair a tablet or build hardware. Open [read-only telemetry screens](docs/TELEMETRY-SCREENS.md) on another monitor with automatic Ship/Foot views, selectable card groups and fullscreen. See [CI/CD](docs/CI-CD.md) for checks and installer builds.
+
 ## Build a panel
 
 - Select a board, add buttons/maintained switches/readouts or an LED rule, and program it from the app.
@@ -11,6 +15,7 @@ Build physical Star Citizen cockpit panels with an installed Windows tray app, c
 - Map advertised API actions and telemetry-backed switches so the game can follow physical positions on action-capable builds.
 - Configure up to four ordered conditions for a WS2812 chain: color, pulse, strobe, solid light and stale-data shutdown.
 - Inspect current fields in **Live Data** and look up inputs, outputs, enums, code examples and RS485 addresses in the integrated **I/O Reference**. Add supported entries directly to your panel design.
+- Open a manufacturer-themed [tablet cockpit](docs/TABLET-INTERFACE.md), scan a QR to pair, and operate cockpit control banks alongside live game status.
 - Share credential-free designs and use the included AI skill for custom boards/firmware.
 
 The installer includes firmware and upload tools. End users do not need Node, Python, PlatformIO or an Arduino IDE for built-in profiles. Closing the window keeps the backend running in the tray; hidden UI rendering pauses.
@@ -43,7 +48,7 @@ Powered DCSBIOSKit RS485 is **not Ethernet**. Follow the [vendor instructions](h
 ## First use
 
 1. Install the [latest release](https://github.com/RogueTech1/starpanel-bridge/releases/latest). The Windows build is unsigned; verify its published SHA-256.
-2. Click **Enable telemetry startup setting**. Safely close the game and fully exit RSI Launcher once, then reopen both to inherit the setting. Enter a pilot seat for ship data.
+2. For LIVE 5.0, select its schema profile in Diagnostics and save the game telemetry passphrase from game options. Follow [telemetry setup](docs/TELEMETRY-SETUP.md) for your build. For legacy setup, click **Enable telemetry startup setting**. Safely close the game and fully exit RSI Launcher once, then reopen both to inherit the setting. Enter a pilot seat for ship data.
 3. Design the panel and select the exact COM port. Confirm replacement and upload the matching firmware. ESP32 mapping changes use **Send interface to board**; AVR uploads include their design.
 4. For Wi-Fi, provision through USB or the first-start setup AP: `StarPanel-...`, password `StarPanel123`, **http://192.168.4.1/**. Supply your own private LAN credentials, PC address and pairing key locally.
 5. Verify outputs before enabling controls. Inputs use the game API only; LIVE 4.10.3 remains readout-only. Maintained switches require fresh feedback and recent physical positions.
@@ -52,6 +57,8 @@ Powered DCSBIOSKit RS485 is **not Ethernet**. Follow the [vendor instructions](h
 
 **[API-only interaction and migration](docs/API-ONLY.md):** game inputs use advertised RPC actions only. LIVE 4.10.3 supports readouts without input emulation.
 
+- [Tablet / iPad cockpit, QR connection and cockpit controls](docs/TABLET-INTERFACE.md)
+- [Suggested operating panels and research sources](docs/TABLET-PANEL-RESEARCH.md)
 - [Quick start / Wi-Fi](docs/QUICKSTART.md)
 - [Integrated I/O Reference](docs/IO-REFERENCE.md)
 - [Board library and full DCSBIOSKit catalog](docs/BOARD-LIBRARY.md)

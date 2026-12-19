@@ -1,0 +1,38 @@
+# CI/CD, installer releases and rollback
+
+GitHub Actions is the canonical build path. **Checks and Windows installer** runs on main pushes, pull requests and manual dispatch. It uses one Windows job to verify tests/docs/public data, scan full Git history for private data and secrets, audit dependencies, run the desktop simulator smoke, compile all eight ESP32 and nine AVR firmware profiles, package the NSIS setup EXE and smoke-test the packaged app.
+
+The disposable runner then silently installs the EXE, launches its installed executable in isolated simulator test mode, reinstalls the same version, verifies settings preservation, uninstalls and verifies settings remain. These tests are guarded to run only on GitHub Actions; do not run them on your daily workstation. Same-version reinstall is tested; cross-version upgrade is not yet validated. No real game or board is used. Tests include a synthetic stream replay through the bridge and HTTP screen API covering partial frames, ship/foot/EVA, stale subsystems, unavailable values and reconnect.
+
+## Build downloads and evidence
+
+Open a successful [Actions run](https://github.com/RogueTech1/starpanel-bridge/actions/workflows/checks.yml). Its **StarPanel-Bridge-Windows** artifact contains:
+
+- StarPanel-Bridge-Setup-VERSION.exe: the Windows installer; end users need no Node, Git, terminal or development tools.
+- SHA256SUMS.txt: checksums for the installer, firmware archive and build evidence.
+- build-evidence.json: exact commit, package version, run ID/attempt, runtime, test count, packaged smoke, installer lifecycle and firmware manifests.
+- firmware-images.zip: the same compiled firmware packaged in that installer.
+
+The **simulator-ui-validation** artifact holds synthetic screenshots, verification output and smoke/lifecycle evidence, including failure diagnostics. Actions artifact downloads are zipped by GitHub; public release downloads below expose the EXE directly.
+
+## Promote the same verified build
+
+The manual **Promote verified installer to draft release** workflow replaces the old independent rebuild workflow. Supply a successful canonical **main** run ID and its package version. It checks the run's repository, workflow, branch and success, downloads the existing artifact, verifies SHA256 and commit/version provenance, and attaches those exact files to a **draft** release. It does not rebuild. PR artifacts cannot be promoted. Write permission exists only in the promotion job.
+
+Review the draft's EXE, checksum, provenance, validation and release notes before manually publishing. This task does not automatically push a version tag or publish a release. No code signing is configured: the installer is unsigned and Windows SmartScreen may require review. Release notes must tell users to download **StarPanel-Bridge-Setup-VERSION.exe** directly. Preserve license and credit resources.
+
+## Reproduce locally
+
+Use a fresh Windows checkout and Node 22, then follow [reproduction](REPRODUCING.md) for pinned PlatformIO dependencies, all firmware targets and AVR uploader preparation. Run npm ci, npm run verify, scripts/smoke-desktop.ps1, npm run dist and the smoke script with the packaged executable. CI runs the same commands from a clean runner without local vendor checkouts or developer settings. Firmware artifacts are checksummed; byte-for-byte reproducibility across different compiler environments is not claimed.
+
+## Rollback
+
+Keep a copy of the previous released installer. Exit StarPanel from its tray, back up its user configuration directory locally, then install the previous version. The uninstaller preserves user data, but new settings may not be understood by older versions; restore your own compatible backup when needed. Never attach that backup to issues or commits because it may contain pairing credentials. Firmware rollback is separate: program the previous release's matching board image and restore your saved design. Do not interrupt a board upload. This procedure is documented; a real cross-version downgrade remains unverified.
+
+## Dependency audit policy
+
+Production dependencies must pass npm audit with no reported vulnerabilities. Build dependencies are gated at high severity. At 0.17.0, npm reports ten moderate transitive findings rooted in glob's brace-path ignore handling in Electron packaging dependencies. High/critical findings were patched through minimatch, semver and tar updates. This is a known build-tool limitation; the full tree is not clean. Use trusted checkout paths and inputs, and review upstream fixes before releases. Advisory data can change.
+
+## Attribution
+
+Preserve THIRD-PARTY-NOTICES.md, LICENSE and licenses/ in source and installer resources. Reused code needs its upstream license and author attribution; inspiration-only references must accurately say no code/assets are bundled. See [credits](../THIRD-PARTY-NOTICES.md).

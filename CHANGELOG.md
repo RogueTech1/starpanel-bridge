@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.17.0 — workbench, telemetry screens and release automation
+
+- Reorganize the PC app into a task-based sidebar with Overview, Game connection, Tablet cockpit and dedicated diagnostics. Keep QR setup prominent and errors visible.
+- Add original, read-only second-monitor screens with automatic Ship/Foot views, selectable received-data groups, saved layout preferences and fullscreen. Credit Citizen Telemetry as inspiration without copying its restricted source.
+- Automate Windows verification, privacy/secret scans, desktop smoke tests and installer artifacts. Compile all firmware and validate install/reinstall/uninstall on clean CI runners; manually promote the same verified artifact to a draft release.
+- Patch high-severity build dependencies; document remaining moderate build-tool advisories separately from production dependencies.
+
+
+## 0.15.0 — automatic ship and personal displays
+
+- Follow reported locomotion to switch between ship controls and on-foot/EVA equipment, suit and personal readouts. Hide ship shortcuts and radar scheduling on foot.
+- Remember manual ship and personal bank choices independently, restoring ship panels on re-entry even when operator-mode following was manually disabled.
+- Retain refueling controls and radar repeat from 0.14.0.
+
+## 0.14.0 — Starlite refueling and radar repeat
+
+- Add a Refueling & docking bank, Starlite/Starfarer panel shortcut and automatic REFUEL-mode selection. Show actual operator-mode feedback and own-ship fuel readings without inventing nozzle/camera/transfer data.
+- Add manual radar ping and browser-local repeat intervals of 3, 5, 10, 15 or 20 seconds, off by default, with freshness, visibility, ship/session and failure guards.
+
+## 0.13.1 — live controls enabled by default
+
+- Start supported live game connections with API controls enabled, including reconnection and configuration/profile changes. Keep simulator, validation sessions and legacy read-only profiles separate.
+- Retain manual pause, stale-data/session/action checks and hazardous-action confirmation. Restore the previous control state after master firmware uploads.
+
+## 0.13.0 — cockpit HUD visual refresh
+
+- Restyle tablet controls using Tablet Deck and in-game Star Citizen MFD references: dark grid screens, angular primary controls, colored subsystem icons and bottom page markers.
+- Add a labeled wireframe self-status MFD with received gauges and supported quick-access commands. Preserve manufacturer accent switching and cockpit-only operation.
+- Remove the Command hold/Game default dropdown; tablet commands use game-default timing.
+
+## 0.12.0 — integrated tablet cockpit
+
+- Replace the default readout-card station with two independently paged touch-control banks, original system icons and compact live instruments.
+- Show received location, jurisdiction, armistice, contract/objective progress and quantum navigation information alongside controls.
+- Bind reviewed buttons to actual game feedback, preserve unknown states, and show acknowledgments on the cockpit without optimistic indicators.
+- Automatically follow operating mode or remember manual bank selections per browser; retain all cockpit controls in a paged bank and QR pairing. Keep complete API lookup/diagnostics in the desktop app.
+- Update instrument values and button states in place during ordinary telemetry refreshes.
+
+## 0.11.1 — complete tablet controls and QR onboarding
+
+- Browse every current API-advertised action independently of hardware mappings and station. Add searchable categories, operating panels, automatic operator-mode selection and station quick controls.
+- Provide explicit confirmation for hazardous actions and optional bounded hold durations for actions advertising hold support. Preserve desktop arming, freshness and session guards.
+- Add locally generated, single-use five-minute QR invitations with address selection and automatic tablet pairing. Persistent game credentials are not included.
+- Document workflow research, panel selection, QR behavior and troubleshooting.
+
+## 0.11.0 — authenticated LIVE telemetry and tablet cockpit
+
+- Add encrypted local game-passphrase storage, authenticated streaming/RPC requests and explicit game schema selection.
+- Serve an original manufacturer-themed local iPad dashboard using the existing stream, with station switching, populated live readouts and background polling suspension.
+- Merge separately arriving telemetry sections with independent freshness expiry; observe stream/path metadata without saving gameplay captures.
+
 ## 0.10.0 — community API research and computed instruments
 
 - Reviewed additional community schemas/projects with pinned source/license metadata. No additional CIG catalog paths or writable methods were established beyond the existing PTU reference.

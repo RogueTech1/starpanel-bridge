@@ -13,6 +13,7 @@ Community telemetry research and extraction tooling: [Sokren / sc-telemetry-deck
 | Electron / Chromium / Node.js | Desktop runtime | MIT and upstream notices; included in installer runtime files |
 | grpc-js | Local game protocol | Apache-2.0, [grpc-node](https://github.com/grpc/grpc-node) |
 | protobufjs | Descriptor decoding | BSD-3-Clause, [protobuf.js](https://github.com/protobufjs/protobuf.js) |
+| qrcode / pngjs | Offline tablet connection QR generation | MIT, [node-qrcode](https://github.com/soldair/node-qrcode), [pngjs](https://github.com/pngjs/pngjs) |
 | serialport | Native serial transport | MIT, [node-serialport](https://github.com/serialport/node-serialport) |
 | esptool-js | ESP32 firmware uploader | Apache-2.0, [esptool-js](https://github.com/espressif/esptool-js) |
 | ArduinoJson | ESP32 JSON framing/configuration | MIT, [ArduinoJson](https://github.com/bblanchon/ArduinoJson) |
@@ -38,3 +39,11 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 [BORT](https://github.com/charliefoxtwo/Bort) is referenced as context for address/control discovery. No BORT code is bundled or required by StarPanel Bridge.
+
+## Interface research and inspiration
+
+- [Citizen Telemetry by sammgelfond](https://github.com/sammgelfond/citizen-telemetry) inspired the detachable telemetry-screen workflow. Its [custom license](https://github.com/sammgelfond/citizen-telemetry/blob/main/LICENSE) restricts reuse. No Citizen Telemetry source code or assets are copied or bundled. StarPanel's screen definitions, rendering, layouts and server integration are original implementations.
+- [Tablet Deck by nodiecode](https://nodiecode.github.io/tablet-deck/) inspired tablet control-bank presentation. No Tablet Deck source code or assets are bundled. StarPanel uses original CSS and SVG; Star Citizen cockpit screens were visual references, not extracted assets.
+- [BORT by charliefoxtwo](https://github.com/charliefoxtwo/Bort) inspired unified I/O discovery. Its source is not bundled.
+
+When reusing this repository, preserve upstream license texts in licenses/, this notice, and attribution alongside any reused components. Inspiration credit does not grant permission to copy a referenced project's code or assets.

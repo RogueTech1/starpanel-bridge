@@ -1,5 +1,6 @@
 const {contextBridge, ipcRenderer} = require('electron');
 contextBridge.exposeInMainWorld('bridge', {
+  openDisplay:view=>ipcRenderer.invoke('open-display',view),
   hardware:()=>ipcRenderer.invoke('hardware'),help:key=>ipcRenderer.invoke('help',key),enableTelemetry:()=>ipcRenderer.invoke('enable-telemetry'),
   sharePanel:id=>ipcRenderer.invoke('share-panel',id),importPanel:()=>ipcRenderer.invoke('import-panel'),
   wifiSetup:port=>ipcRenderer.invoke('wifi-setup',port),
@@ -8,6 +9,9 @@ contextBridge.exposeInMainWorld('bridge', {
   inputReference:()=>ipcRenderer.invoke('input-reference'),
   reference:()=>ipcRenderer.invoke('reference-data'),copyReference:(id,format)=>ipcRenderer.invoke('reference-copy',id,format),
   hardwareProduct:id=>ipcRenderer.invoke('hardware-product',id),
+  gamePassphrase:value=>ipcRenderer.invoke('game-passphrase',value),
+  tabletQr:address=>ipcRenderer.invoke('tablet-qr',address),
+  tabletEnable:enabled=>ipcRenderer.invoke('tablet-enable',enabled),tabletToken:()=>ipcRenderer.invoke('tablet-token'),tabletReset:()=>ipcRenderer.invoke('tablet-reset'),gameProfile:value=>ipcRenderer.invoke('game-profile',value),
   telemetryPort:port=>ipcRenderer.invoke('telemetry-port',port),
   arm: enabled => ipcRenderer.invoke('arm', enabled), device: (port, attach, protocol = 'json') => ipcRenderer.invoke('device', port, attach, protocol),
   press: button => ipcRenderer.invoke('press', button), saveConfig: text => ipcRenderer.invoke('save-config', text),

@@ -1,0 +1,75 @@
+# Tablet cockpit interface
+
+StarPanel 0.15 provides an adaptive tablet cockpit/personal interface in the installed Windows tray app. It combines live game information with two independently paged touch-control banks. The complete I/O lookup, raw telemetry and diagnostics remain in the desktop app. There are no developer/reference tabs in Tablet mode.
+
+## Connect
+
+1. Put the PC and tablet on the same trusted Wi-Fi/LAN, outside guest-network isolation.
+2. In desktop **Diagnostics**, select the **Star Citizen 5.0** schema profile, save the game telemetry passphrase and confirm fresh telemetry.
+3. Enable **local tablet sharing**. Select your actual Ethernet/Wi-Fi address and click **Connect tablet · Show QR**.
+4. Scan with the tablet camera and open the link. Pairing is automatic, with no typed code. Each QR works once and expires after five minutes. Generate another for a second tablet. The manual alternative is `http://<PC-IP>:2944` plus the tablet pairing key from Diagnostics; this is not the game passphrase.
+5. Leave **Auto manufacturer** selected. Landscape is recommended. Safari **Share → Add to Home Screen** can provide a standalone display.
+6. Live controls start enabled automatically on supported game profiles, including after app restart, reconnect and configuration changes. The desktop Live controls checkbox can pause them manually for the current connection. Pairing, panel selection and theme changes never send game commands. The tablet cannot change this setting.
+
+Restarting the app or rotating its tablet pairing key revokes sessions; re-pair when prompted. Sessions last up to 12 hours. Refresh the tablet after installing an update.
+
+## Operate the cockpit
+
+Select the left and right control banks independently. Each bank shows up to eight buttons per page; its arrows change only that bank. The selectors offer Landing & flight, Flight assists, Power & shields, Ship systems, Quantum & navigation, Refueling & docking, Operator modes, Gunnery & targeting, Mining, Salvage & tractor, Radar & scanning, Doors & crew, Emergency systems and **All cockpit controls**. Only panels containing advertised controls or populated readouts appear.
+
+**All cockpit controls** pages through ship/seat/vehicle controls from the current API inventory, including controls without hardware mappings. On-foot and EVA states show personal equipment, suit/environment and emote panels instead of ship controls. General diagnostic browsers remain in the desktop app. Use desktop **I/O Reference** for the complete API inventory and developer information.
+
+Manual panel selection turns **Auto station** off within the current ship or personal interface and is remembered separately for each. Physical Ship ↔ Foot/EVA switching always follows telemetry, even with Auto station off. Returning to a seat restores your manual ship panels, including Refueling. No refresh or key press is needed. Turn Auto station back on to follow the reported operator mode:
+
+| Mode | Left / right bank |
+| --- | --- |
+| Flight | Landing / Systems |
+| Combat or missile | Gunnery / Power |
+| Turret | Gunnery / Crew |
+| Mining | Mining / Scanning |
+| Salvage | Salvage / Crew |
+| Scanning | Scanning / Navigation |
+| Quantum navigation | Navigation / Systems |
+| Refuel | Refueling / Systems |
+| Other seated crew | Crew / Systems |
+| On foot / EVA | Personal equipment / Suit & environment |
+| Unidentified | Preserve the current display domain until a valid locomotion/seat state is received |
+
+An unavailable panel falls back to a populated one. Controls remain API-advertised commands, not a claim that a particular ship or seat supports their execution; the game can reject a command in the wrong context.
+
+## Live game information
+
+- The instrument strip shows received flight speed, altitude, radar altitude, hydrogen fuel, shield level, hull and oxygen. On foot/EVA shows received personal vitals and environment data.
+- The information band shows received location, jurisdiction, armistice state, tracked contract, objective text and progress. Quantum destination, ETA and remaining distance appear when supplied.
+- Control-bank readouts show additional received subsystem state. Warning annunciators appear when reported active.
+- Missing fields do not produce placeholder instruments. Zero and false remain valid readings. Independently arriving telemetry sections expire after two seconds.
+
+Health/oxygen/hunger/thirst gauges require a received positive maximum; reviewed normalized hydrogen/shield/hull fields use their documented scale. Other quantities, including quantum fuel, retain raw values. Desktop hover text shows raw values. No capacities or percentage scales are invented.
+
+Manufacturer themes follow the reported ship: RSI, Origin, Anvil, Aegis, Drake, Crusader, MISC, Mirai, ARGO, Consolidated Outland, Aopoa, Banu, Gatac, Esperia, Vanduul, Tumbril, Greycat and Kruger. Unknown manufacturers use the neutral palette. These are original manufacturer-inspired palettes/icons, not official cockpit artwork or MFD video feeds. All palettes use dark cockpit screens with manufacturer accents. The HUD uses angular control panels, colored PWR/WPN/THR/SHLD buttons, prominent Flight Ready/Quantum controls, MFD page markers and a self-status screen. Its wireframe is a generic labeled schematic, not an accurate ship model or per-component damage map. Gauges use only received values. Header shortcuts expose supported ATC, map, door and night-vision API actions.
+
+See [Starlite refueling and radar repeat](REFUELING.md) for the ship-specific panel, confirmed API controls and 3/5/10/15/20-second radar cadence.
+
+## Buttons and feedback
+
+Reviewed bindings for gear, VTOL, lights, doors, master mode and subsystem power/assists show **STATE · …** from telemetry. The button label names the requested action; STATE names the current subsystem condition. A button labeled Shields off can correctly show STATE · ON until the game reports a change. Main-power aggregate state is not inferred from individual subsystem flags. Controls without a reviewed feedback binding say **API COMMAND** or **HOLD SUPPORTED**.
+
+Command acknowledgments appear on the cockpit itself. Acceptance does not change indicators optimistically. Duplicate taps are blocked while sending, stale telemetry pauses controls, and uncertain outcomes are not retried. Eject, emergency exit, self-destruct and volatile-cargo jettison require explicit confirmation. The backend also enforces current API availability, PC arming, origin/CSRF checks, rate limits and stream session/sequence.
+
+The tablet uses the game's default action timing. It has no Command hold/Game default dropdown. The advanced backend still validates optional hold requests for custom clients. There is no keyboard or HID emulation.
+
+## QR and network details
+
+QR images are generated locally. The link contains a random single-use invitation, not the persistent pairing key or game passphrase. The URL fragment is removed from the address bar and exchanged for an HttpOnly session cookie. Invitations are not stored in browser local storage and expire after five minutes. Reopening a new invitation in an existing tab is supported. Restarting sharing or rotating the key revokes invitations and sessions. Hide the QR when finished; anyone able to scan an unused invitation can join the dashboard.
+
+HTTP does not encrypt local tablet traffic. Use a trusted LAN and do not forward port 2944 to the internet. If Windows requests network access, allow the app on your trusted private network. A QR cannot bypass network isolation or firewall rules. If a scan cannot reach the page, select the real LAN address rather than a VPN or virtual adapter and generate a new QR.
+
+The server reuses the existing game stream. Tablet polling runs at two requests/second and pauses in hidden/background Safari. Ordinary updates change values and button states in place, preserving touch targets. This is not a guarantee of zero additional CPU/network cost; ESP32/Arduino publishing retains its existing timer.
+
+## Validation and extension
+
+A local authenticated LIVE 5.0 observation on 18 December 2026 received 869 frames in 45 seconds, 118 populated paths and 191 total API actions. No game action was sent during that observation. The descriptor remains the reviewed 174-entry definition. Field availability varies by ship and context.
+
+Automated checks cover authentication, freshness, complete discovery, mode selection, real-feedback binding, missing/false/zero values and bounded holds. Browser QA used synthetic data and a mocked action transport for paging, acknowledgments without optimistic state, QR reopening and 1024 × 768 / 768 × 1024 sizing. Actual iPad Safari and every physical seat transition still require device validation.
+
+Implementation: `src/tablet/cockpit.js` contains panel/feedback presentation rules; `src/tablet/app.js` renders the cockpit; `src/tablet-server.mjs` authenticates and relays API commands. Run `npm run verify` and build with `npm run dist`. See [Reproducing](REPRODUCING.md) and [panel research](TABLET-PANEL-RESEARCH.md).

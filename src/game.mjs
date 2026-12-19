@@ -28,8 +28,13 @@ export function codec(root, name) {
   };
 }
 export class Game {
-  constructor(root, address = '127.0.0.1:2942') {
-    this.root = root;
+  #passphrase;
+  metadata(){const md=new grpc.Metadata();if(this.#passphrase)md.set('authorization','Bearer '+this.#passphrase);return md;}
+  safeError(err){if(!err)return err;const message=err.code===grpc.status.UNAUTHENTICATED?'Game authentication refused. Check the telemetry passphrase.':err.code===grpc.status.PERMISSION_DENIED?'Game API permission denied. Check game telemetry permissions.':String(err.message).split(this.#passphrase||'\0').join('[redacted]');return Object.assign(new Error(message),{code:err.code});}
+
+  constructor(root, address = '127.0.0.1:2942', passphrase = '') {
+    if(typeof passphrase!=='string'||passphrase.length>4096||/[^\x20-\x7e]/.test(passphrase))throw Error('Invalid telemetry passphrase');
+    this.#passphrase=passphrase.trim();this.root = root;
     this.address = address;
     this.client = new grpc.Client(address, grpc.credentials.createInsecure(), {
       'grpc.max_reconnect_backoff_ms': 3000
@@ -41,15 +46,15 @@ export class Game {
     const req = codec(this.root, `${method}Request`);
     const res = codec(this.root, `${method}Response`);
     return new Promise((resolve, reject) => this.client.makeUnaryRequest(
-      `/${SERVICE}/${method}`, req.serialize, res.deserialize, value,
-      {deadline: Date.now() + 1500}, (err, result) => err ? reject(err) : resolve(result)));
+      `/${SERVICE}/${method}`, req.serialize, res.deserialize, value, this.metadata(),
+      {deadline: Date.now() + 1500}, (err, result) => err ? reject(this.safeError(err)) : resolve(result)));
   }
   stream(onFrame, onEnd) {
     const req = codec(this.root, 'TelemetryStreamRequest');
     const res = codec(this.root, 'TelemetryStreamResponse');
-    const stream = this.client.makeServerStreamRequest(`/${SERVICE}/TelemetryStream`, req.serialize, res.deserialize, {});
+    const stream = this.client.makeServerStreamRequest(`/${SERVICE}/TelemetryStream`, req.serialize, res.deserialize, {}, this.metadata());
     let ended = false;
-    const finish = err => { if (!ended) { ended = true; onEnd(err); } };
+    const finish = err => { if (!ended) { ended = true; onEnd(this.safeError(err)); } };
     stream.on('data', onFrame);
     stream.on('error', finish);
     stream.on('end', () => finish(new Error('Telemetry stream ended')));

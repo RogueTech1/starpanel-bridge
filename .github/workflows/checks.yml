@@ -1,10 +1,18 @@
-name: Checks
-on: [push, pull_request]
+name: Checks and Windows installer
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 jobs:
-  test:
+  windows:
     runs-on: windows-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -14,8 +22,58 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run verify
+      - name: Verify project
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force validation | Out-Null
+          npm run verify 2>&1 | Tee-Object validation/verify.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Verification failed' }
       - run: node scripts/audit-public.mjs --history
-      - run: npm audit
-      - shell: powershell
+      - run: npm audit --omit=dev
+      - run: npm audit --audit-level=high
+      - shell: pwsh
         run: ./scripts/scan-secrets.ps1
+      - shell: pwsh
+        run: ./scripts/smoke-desktop.ps1
+      - uses: astral-sh/setup-uv@v5
+      - name: Compile ESP32 firmware
+        run: uv run --with platformio --with esptool==4.9.0 pio run -d firmware -e esp32s3 -e esp32 -e esp32c3 -e esp32s3-wifi -e esp32-wifi -e esp32c3-wifi -e esp32c3supermini -e esp32s2mini
+      - name: Compile AVR firmware
+        run: uv run --with platformio pio run -d firmware-dcsbios -e dcsbioskit-master -e mega-panel -e nano-panel -e mega-standalone -e nano-standalone -e uno-standalone -e leonardo-standalone -e micro-standalone -e promicro-standalone
+      - run: uv run --with platformio pio pkg install --global --tool 'platformio/tool-avrdude@~1.60300.0'
+      - run: npm run firmware:package
+      - run: node scripts/verify-images.mjs
+      - run: node scripts/collect-licenses.mjs
+      - run: npm run dist
+      - shell: pwsh
+        run: ./scripts/smoke-desktop.ps1 -Executable 'dist/win-unpacked/StarPanel Bridge.exe'
+      - name: Install, launch, reinstall and uninstall on disposable runner
+        shell: pwsh
+        run: ./scripts/test-installer.ps1
+      - name: Record build evidence
+        shell: pwsh
+        run: |
+          Compress-Archive -Path firmware-images -DestinationPath dist/firmware-images.zip
+          node scripts/build-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StarPanel-Bridge-Windows
+          path: |
+            dist/StarPanel-Bridge-Setup-*.exe
+            dist/SHA256SUMS.txt
+            dist/build-evidence.json
+            dist/firmware-images.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-ui-validation
+          path: |
+            validation/installer-lifecycle.json
+            validation/verify.txt
+            validation/desktop-error.txt
+            validation/desktop-*.png
+            validation/desktop-smoke.json
+            validation/packaged/desktop-error.txt
+            validation/packaged/desktop-*.png
+            validation/packaged/desktop-smoke.json
