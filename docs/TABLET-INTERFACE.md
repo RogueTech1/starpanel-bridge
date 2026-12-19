@@ -19,13 +19,21 @@ Restarting the app or rotating its tablet pairing key revokes sessions; re-pair 
 
 ## Instruments and cockpit in one connection
 
-Use **Cockpit** for paired native API controls and **Instruments** for a customizable instrument page. Choose card groups and one, two or three columns under **Customize instruments**. Ship and on-foot/EVA group selections are saved separately in this browser and follow reported state automatically. Only received readings appear; stale values clear. Changing pages, groups, columns or theme sends no game commands and stops a local radar repeat schedule. The same pairing session is retained.
+Use **Cockpit** for paired native API controls and **Instruments** for a customizable instrument page. Choose card groups and one, two or three columns under **Customize instruments**. On develop, Ship and on-foot/EVA visibility, order and column counts are saved separately in this browser and follow reported state automatically. Existing shared column preferences migrate to both modes without losing choices. Only received readings appear; stale values clear. Changing pages, groups, columns or theme sends no game commands and stops a local radar repeat schedule. The same pairing session is retained.
 
 Portrait and landscape layouts use touch targets of at least 44 pixels and visible keyboard focus. Manufacturer styling follows the ship unless manually selected. A spectator/display session remains read-only at the server even if it opens the cockpit URL; simulator controls are also disabled.
 
 On the development branch, **Customize instruments** also lists each card group in order. Use **Move up** or **Move down** by touch, mouse, or keyboard (Tab, then Enter/Space). Focus stays with the moved group. Hidden groups keep their position so they return where expected when enabled. Ordering is saved independently for Ship and Foot/EVA and survives refreshing this browser. **Reset Ship layout** or **Reset Foot layout** restores only that mode's order and visible groups; column count and the other mode stay unchanged. Only populated groups render, so moving an unavailable group may not visibly change the instrument page yet. These presentation changes send no API commands.
 
-This is an original grouped-card implementation, not upstream Citizen Telemetry code or a drag-and-drop grid editor. Arbitrary grid placement and named per-ship profiles remain future work. Develop includes a separate [local logbook / replay page](LOGBOOK-REPLAY.md), linked beside Cockpit and Instruments. The verified 0.17 installer/demo predates these development-branch features.
+This is an original grouped-card implementation, not upstream Citizen Telemetry code or a drag-and-drop grid editor. Arbitrary grid placement and automatic per-ship profile association remain future work. Develop includes a separate [local logbook / replay page](LOGBOOK-REPLAY.md), linked beside Cockpit and Instruments. The verified 0.17 installer/demo predates these development-branch features.
+
+## Named instrument layouts (development branch)
+
+Under **Customize instruments → Saved Ship layouts** (or **Saved Foot / EVA layouts**), enter a name and choose **Save new layout**. A layout stores the current mode's group order, visibility and column count. Up to twelve layouts total are saved locally in this browser; names must be unique within a mode and contain 1–40 characters. The same name may be used independently in Ship and Foot.
+
+Choose a saved name, then **Apply selected**. Selection alone changes nothing. Applying affects only the current mode; other-mode preferences and saved profiles remain unchanged. Current presentation survives refresh, while the library retains reusable copies. Ship/Foot mode switching restores that mode's current presentation, not a guessed ship-specific profile. You may name a layout after a ship and apply it manually.
+
+After editing the current cards, choose **Update selected from current** to replace that saved copy explicitly. Changes are not automatically written into profiles. **Rename selected** changes only its name; **Delete selected** removes only the saved copy and leaves current instruments in place. **Reset Ship/Foot layout** resets current ordering and visibility but keeps named profiles and column count. Storage failures are shown without claiming the library was saved. Layouts are browser/address-local, not synchronized/exported to other tablets; names and preferences contain no captured telemetry or game actions. Native controls remain separate.
 
 ## Local telemetry alerts (development branch)
 

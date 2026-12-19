@@ -11,6 +11,7 @@ export function instrumentPreferences(saved) {
   const source = saved && typeof saved === 'object' ? saved : {};
   return {
     columns: ['1', '2', '3'].includes(source.columns) ? source.columns : defaults.columns,
+    modeColumns: Object.fromEntries(['ship','foot'].map(domain=>[domain,['1','2','3'].includes(source.modeColumns?.[domain])?source.modeColumns[domain]:['1','2','3'].includes(source.columns)?source.columns:defaults.columns])),
     hidden: Object.fromEntries(['ship', 'foot'].map(domain => [domain,
       Array.isArray(source.hidden?.[domain])
         ? [...new Set(source.hidden[domain].filter(id => instrumentOrder(domain).includes(id)))]

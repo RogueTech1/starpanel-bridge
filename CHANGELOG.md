@@ -2,6 +2,7 @@
 
 ## Unreleased — tablet instrument ordering
 
+- Add explicitly selected, user-named Ship/Foot instrument profiles with save/apply/update/rename/delete and isolated per-mode columns. Preserve existing preferences during migration, keep resets separate from saved copies and never infer craft identity or send game commands from layout operations.
 - Add an independently implemented read-only local logbook/replay page from PC screens and tablet navigation: synthetic fixture, sanitized browser-only import, timeline seek/play/pause/restart, explicit local save/delete and sanitized export. Keep gaps unavailable and replay separate from live actions; never store raw input or filenames. Document browser-origin persistence limits.
 - Add up to eight local tablet visual alerts for radar altitude (m), speed (m/s), hydrogen (%) and oxygen (%), with explicit inclusive thresholds, saved enabled state and simulation labels. Missing, stale, invalid and out-of-mode readings cannot trigger; fresh recovery resumes evaluation. Rules contain no captured values and never dispatch game commands.
 - Add touch-sized Move up/Move down controls with descriptive accessible names and retained keyboard focus. Save independent Ship and Foot/EVA card orders locally, restore them after refresh, and reset only the current mode. Existing visibility and column preferences migrate without losing choices; layout edits never dispatch game actions.
