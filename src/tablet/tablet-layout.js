@@ -1,3 +1,28 @@
 import {SCREEN_GROUPS} from './display-model.js';
+export function instrumentOrder(domain, saved = []) {
+  const ids = SCREEN_GROUPS.filter(g => g.domain === domain || g.domain === 'both').map(g => g.id);
+  // Append newly introduced groups without losing an older tablet's saved order.
+  return [...new Set([...(Array.isArray(saved) ? saved : []).filter(id => ids.includes(id)), ...ids])];
+}
+
 // Only local presentation preferences are persisted here, never commands or credentials.
-export function instrumentPreferences(saved){const defaults={columns:'2',hidden:{ship:['assists','performance'],foot:['performance']}};if(!saved||typeof saved!=='object')return defaults;return{columns:['1','2','3'].includes(saved.columns)?saved.columns:'2',hidden:Object.fromEntries(['ship','foot'].map(view=>[view,Array.isArray(saved.hidden?.[view])?[...new Set(saved.hidden[view].filter(id=>SCREEN_GROUPS.some(g=>g.id===id&&(g.domain===view||g.domain==='both'))))]:defaults.hidden[view]]))};}
+export function instrumentPreferences(saved) {
+  const defaults = {columns: '2', hidden: {ship: ['assists', 'performance'], foot: ['performance']}};
+  const source = saved && typeof saved === 'object' ? saved : {};
+  return {
+    columns: ['1', '2', '3'].includes(source.columns) ? source.columns : defaults.columns,
+    hidden: Object.fromEntries(['ship', 'foot'].map(domain => [domain,
+      Array.isArray(source.hidden?.[domain])
+        ? [...new Set(source.hidden[domain].filter(id => instrumentOrder(domain).includes(id)))]
+        : [...defaults.hidden[domain]]])),
+    order: Object.fromEntries(['ship', 'foot'].map(domain => [domain, instrumentOrder(domain, source.order?.[domain])]))
+  };
+}
+
+export function moveInstrument(settings, domain, id, direction) {
+  const next = instrumentPreferences(settings);
+  if (!['ship', 'foot'].includes(domain) || ![-1, 1].includes(direction)) return next;
+  const order = next.order[domain], from = order.indexOf(id), to = from + direction;
+  if (from >= 0 && to >= 0 && to < order.length) [order[from], order[to]] = [order[to], order[from]];
+  return next;
+}

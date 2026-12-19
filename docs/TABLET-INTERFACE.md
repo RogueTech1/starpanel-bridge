@@ -23,7 +23,9 @@ Use **Cockpit** for paired native API controls and **Instruments** for a customi
 
 Portrait and landscape layouts use touch targets of at least 44 pixels and visible keyboard focus. Manufacturer styling follows the ship unless manually selected. A spectator/display session remains read-only at the server even if it opens the cockpit URL; simulator controls are also disabled.
 
-This is an original grouped-card implementation, not upstream Citizen Telemetry code or a drag-and-drop grid editor. Alerts, a logbook UI and editable card positions are remaining feature work. Offline sanitized replay tools already exist separately.
+On the development branch, **Customize instruments** also lists each card group in order. Use **Move up** or **Move down** by touch, mouse, or keyboard (Tab, then Enter/Space). Focus stays with the moved group. Hidden groups keep their position so they return where expected when enabled. Ordering is saved independently for Ship and Foot/EVA and survives refreshing this browser. **Reset Ship layout** or **Reset Foot layout** restores only that mode's order and visible groups; column count and the other mode stay unchanged. Only populated groups render, so moving an unavailable group may not visibly change the instrument page yet. These presentation changes send no API commands.
+
+This is an original grouped-card implementation, not upstream Citizen Telemetry code or a drag-and-drop grid editor. Arbitrary grid placement, named per-ship profiles, configurable alerts and a logbook UI remain future work. Offline sanitized replay tools already exist separately. The verified 0.17 installer/demo predates the development-branch ordering feature.
 
 ## Operate the cockpit
 
