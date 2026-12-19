@@ -4,6 +4,8 @@ import {SerialPort} from 'serialport';
 import {Panel, Lines} from './panel.mjs';
 import {DcsBiosPanel} from './dcsbios.mjs';
 import {isApiAction} from './api-only.mjs';
+// Reviewed action names for read-only cockpit previews, never live permissions.
+const DEMO_ACTIONS=['v_toggle_landing_system','v_deploy_landing_system','v_retract_landing_system','v_lights','v_vtol_toggle','v_atc_request','v_power_toggle','v_power_toggle_shields','v_toggle_all_doors','v_invoke_ping','v_set_refuel_mode','v_set_flight_mode'];
 
 export class Bridge extends EventEmitter {
   constructor({config, game, demo = false, allowActions = false, Serial = SerialPort}) {
@@ -13,7 +15,7 @@ export class Bridge extends EventEmitter {
     this.observedFrames=0;this.observedPaths=new Map();this.observedSince=Date.now();
     this.demoGear = false; this.demoLights = false;
     if (demo) this.game.call = async (method, req) => {
-      if (method === 'ListTriggerableActions') return {actions: [...new Set([...Object.values(this.panel.config.buttons),...Object.values(this.panel.config.switches??{}).flatMap(r=>[r.onAction,r.offAction])])].filter(isApiAction).map(action_name=>({action_name}))};
+      if (method === 'ListTriggerableActions') return {actions: [...new Set([...DEMO_ACTIONS,...Object.values(this.panel.config.buttons),...Object.values(this.panel.config.switches??{}).flatMap(r=>[r.onAction,r.offAction])])].filter(isApiAction).map(action_name=>({action_name}))};
       throw Error('Simulator is read-only; action dispatch is disabled');
     };
   }
@@ -45,10 +47,10 @@ export class Bridge extends EventEmitter {
       let t = 0;
       this.demoTimer = setInterval(() => {
         t += 0.1;
-        this.receive({vehicle: {state: {lights_enabled: this.demoLights, flight: {
+        this.receive({vehicle: {state: {class_name:'STARPANEL_SIMULATOR',health:0.96,shields:{level:0.84},power:{powerplants:true,engines:true,shield_generators:true,weapons:false},lights_enabled: this.demoLights, flight: {
           state: {gear: this.demoGear ? 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED' : 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED'},
-          instruments: {speed: Math.round(120 + 40 * Math.sin(t)), altitude: Math.round(800 + 50 * Math.sin(t / 3)), radar_altitude: 120}
-        }}}, weapons:{weapons:[{name:'Simulator weapon A',ready_to_fire:true},{name:'Simulator weapon B',ready_to_fire:Math.sin(t)>0}],countermeasures:[{type:'COUNTERMEASURE_TYPE_DECOY',amount:32},{type:'COUNTERMEASURE_TYPE_NOISE',amount:3}]}, actor: {state:{locomotion:'ACTOR_LOCOMOTION_STATE_SEATED',crew_role:'ACTOR_CREW_ROLE_PILOT',operator_mode:'ACTOR_OPERATOR_MODE_FLIGHT'},vitals: {health: {current: 100}, oxygen: {current: 100}}}});
+          instruments: {speed: Math.round(120 + 40 * Math.sin(t)), altitude: Math.round(800 + 50 * Math.sin(t / 3)), radar_altitude: 120,heading:128,vertical_speed_indicator:-2.4,hydrogen_fuel:0.68,quantum_fuel:1234}
+        }}}, weapons:{weapons:[{name:'Simulator weapon A',ready_to_fire:true},{name:'Simulator weapon B',ready_to_fire:Math.sin(t)>0}],countermeasures:[{type:'COUNTERMEASURE_TYPE_DECOY',amount:32},{type:'COUNTERMEASURE_TYPE_NOISE',amount:3}]}, actor: {state:{locomotion:'ACTOR_LOCOMOTION_STATE_SEATED',crew_role:'ACTOR_CREW_ROLE_PILOT',operator_mode:'ACTOR_OPERATOR_MODE_FLIGHT'},vitals: {health: {current: 100,max:100}, oxygen: {current: 85,max:100},hunger:{current:76,max:100},thirst:{current:65,max:100}}}});
       }, 100);
       void this.refreshActions();
     }

@@ -2,6 +2,7 @@
 
 ## Unreleased — tablet instrument ordering
 
+- Redesign desktop/tablet instruments as a cohesive cockpit module canvas with original styling, visible Edit Layout, pointer move/resize, keyboard alternatives, collision handling, named geometry and Auto/Ship/Foot selection. Preserve pairing and hardware workflows; enrich explicitly synthetic preview readings/disabled controls without treating preview definitions as live permissions. Credit Citizen Telemetry screenshots as visual reference only.
 - Restore user-requested Radar Pulse Repeat as the sole timer exception, explicitly opted in, off by default and tab-local with the previous pause/stop guards. Keep simulator/replay blocked and automatic switch reconciliation disabled. Disclose CIG's direct-input recommendation; require updated mock/promotion evidence. This supersedes only the radar removal described below.
 - Remove scheduled radar actions and telemetry-driven maintained-switch dispatch to follow CIG's direct-player-input guidance. Preserve explicit supported single presses and read-only refresh/output behavior. Mark older preview artifacts as unsuitable for timed live use; require new exact CI evidence. Historical repeat/synchronization notes below describe removed behavior.
 - Add explicitly selected, user-named Ship/Foot instrument profiles with save/apply/update/rename/delete and isolated per-mode columns. Preserve existing preferences during migration, keep resets separate from saved copies and never infer craft identity or send game commands from layout operations.

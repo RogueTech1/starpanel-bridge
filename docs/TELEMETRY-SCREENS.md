@@ -2,7 +2,7 @@
 
 Open **Telemetry screens** in the PC sidebar, choose Automatic, Ship or Personal and click **Open selected view**. Move the new window to another monitor. Choose **Fullscreen** (or F11 within that window). Repeat to open another window. Develop also offers **Local logbook / replay** in this selector; see its [separate guide](LOGBOOK-REPLAY.md).
 
-**Choose cards** enables groups of received readings. Select two, three or four columns. Card-group preferences are saved separately for ship and personal views on this PC; column count is shared. Windows share preferences on their next reload. These are grouped instrument cards, not a drag-and-drop dashboard editor.
+**Choose cards** enables groups of received readings. Column presets return the current mode to automatic packing. **Edit Layout** adds pointer move/resize and keyboard alternatives on the [shared cockpit canvas](DASHBOARD-LAYOUT.md). Card visibility and positions are saved separately for Ship and Foot; desktop column presets remain shared. Windows share preferences on their next reload. These are grouped modules, not arbitrary custom widgets.
 
 Automatic mode follows received seated, on-foot and EVA state. Unknown state preserves the previous view. Manufacturer accents follow the ship. Missing readings do not become invented instruments. Stale readings clear. Visible screens poll the existing bridge snapshot every 500 ms; minimized screens pause polling. No additional game gRPC stream is opened.
 

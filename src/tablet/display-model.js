@@ -12,5 +12,6 @@ export const SCREEN_GROUPS=[
  {id:'personal',label:'Personal state',domain:'foot',match:/^actor\.state\.(locomotion|operator_mode|crew_role)$/},
  {id:'performance',label:'Game performance',domain:'both',match:/^game\.debug\./,exclude:/shard/,optional:true}
 ];
+export function instrumentFields(group){if(group.id!=='flight')return group.fields;const priority=['speed','heading','altitude','radar_altitude','vertical_speed_indicator','gear'];return [...group.fields].sort((a,b)=>{const rank=path=>{const i=priority.indexOf(path.split('.').at(-1));return i<0?99:i;};return rank(a.path)-rank(b.path);});}
 export function screenView(snapshot,requested='auto',previous='ship'){if(['ship','foot'].includes(requested))return requested;if(['on-foot','eva'].includes(snapshot.context))return'foot';if(['pilot','turret','crew'].includes(snapshot.context))return'ship';return previous;}
 export function screenGroups(snapshot,view,hidden=[]){if(snapshot.stale)return[];return SCREEN_GROUPS.filter(g=>(g.domain===view||g.domain==='both')&&!hidden.includes(g.id)).map(group=>({...group,fields:snapshot.fields.filter(f=>f.value!==null&&f.value!==undefined&&(typeof f.value!=='object'||f.path.endsWith('location.hierarchy'))&&group.match.test(f.path)&&!group.exclude?.test(f.path)&&!f.path.endsWith('.max'))})).filter(group=>group.fields.length);}

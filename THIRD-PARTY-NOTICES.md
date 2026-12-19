@@ -42,7 +42,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Interface research and inspiration
 
-- [Citizen Telemetry by sammgelfond](https://github.com/sammgelfond/citizen-telemetry) inspired the detachable telemetry-screen workflow. Its [custom license](https://github.com/sammgelfond/citizen-telemetry/blob/main/LICENSE) restricts reuse. No Citizen Telemetry source code or assets are copied or bundled. StarPanel's screen definitions, rendering, layouts and server integration are original implementations.
+- [Citizen Telemetry by sammgelfond](https://github.com/sammgelfond/citizen-telemetry) inspired the detachable telemetry-screen workflow and the cockpit dashboard's density, module hierarchy and visible layout-editing affordances. Its [custom license](https://github.com/sammgelfond/citizen-telemetry/blob/main/LICENSE) restricts reuse. No Citizen Telemetry source code or assets are copied or bundled. StarPanel's screen definitions, rendering, geometry/editor, layouts and server integration are original implementations.
 - [Tablet Deck by nodiecode](https://nodiecode.github.io/tablet-deck/) inspired tablet control-bank presentation. No Tablet Deck source code or assets are bundled. StarPanel uses original CSS and SVG; Star Citizen cockpit screens were visual references, not extracted assets.
 - [BORT by charliefoxtwo](https://github.com/charliefoxtwo/Bort) inspired unified I/O discovery. Its source is not bundled.
 

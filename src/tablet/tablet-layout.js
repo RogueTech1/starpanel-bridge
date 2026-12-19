@@ -1,4 +1,5 @@
 import {SCREEN_GROUPS} from './display-model.js';
+import {cleanGrid} from './grid-model.js';
 export function instrumentOrder(domain, saved = []) {
   const ids = SCREEN_GROUPS.filter(g => g.domain === domain || g.domain === 'both').map(g => g.id);
   // Append newly introduced groups without losing an older tablet's saved order.
@@ -12,6 +13,7 @@ export function instrumentPreferences(saved) {
   return {
     columns: ['1', '2', '3'].includes(source.columns) ? source.columns : defaults.columns,
     modeColumns: Object.fromEntries(['ship','foot'].map(domain=>[domain,['1','2','3'].includes(source.modeColumns?.[domain])?source.modeColumns[domain]:['1','2','3'].includes(source.columns)?source.columns:defaults.columns])),
+    grid: Object.fromEntries(['ship','foot'].map(domain=>[domain,cleanGrid(source.grid?.[domain],instrumentOrder(domain))])),
     hidden: Object.fromEntries(['ship', 'foot'].map(domain => [domain,
       Array.isArray(source.hidden?.[domain])
         ? [...new Set(source.hidden[domain].filter(id => instrumentOrder(domain).includes(id)))]
@@ -24,6 +26,6 @@ export function moveInstrument(settings, domain, id, direction) {
   const next = instrumentPreferences(settings);
   if (!['ship', 'foot'].includes(domain) || ![-1, 1].includes(direction)) return next;
   const order = next.order[domain], from = order.indexOf(id), to = from + direction;
-  if (from >= 0 && to >= 0 && to < order.length) [order[from], order[to]] = [order[to], order[from]];
+  if (from >= 0 && to >= 0 && to < order.length) {[order[from], order[to]] = [order[to], order[from]];next.grid[domain]={};}
   return next;
 }
