@@ -1,3 +1,5 @@
+import {HitMonitor} from './hit-monitor.mjs';
+import {station} from './tablet-model.mjs';
 import {EventEmitter} from 'node:events';
 import {randomUUID} from 'node:crypto';
 import {SerialPort} from 'serialport';
@@ -12,7 +14,7 @@ export class Bridge extends EventEmitter {
     super();
     this.panel = new Panel({config, game, demo, allowActions});
     this.game = game; this.demo = demo; this.Serial = Serial; this.devices = new Map(); this.running = false;
-    this.observedFrames=0;this.observedPaths=new Map();this.observedSince=Date.now();
+    this.hits=new HitMonitor();this.observedFrames=0;this.observedPaths=new Map();this.observedSince=Date.now();
     this.demoGear = false; this.demoLights = false;
     if (demo) this.game.call = async (method, req) => {
       if (method === 'ListTriggerableActions') return {actions: [...new Set([...DEMO_ACTIONS,...Object.values(this.panel.config.buttons),...Object.values(this.panel.config.switches??{}).flatMap(r=>[r.onAction,r.offAction])])].filter(isApiAction).map(action_name=>({action_name}))};
@@ -28,7 +30,16 @@ export class Bridge extends EventEmitter {
     } catch (err) { this.actionDetails=[];this.panel.actions.clear(); this.log(`Actions unavailable: ${err.message}`); }
   }
   observation(){const seconds=(Date.now()-this.observedSince)/1000;return{frames:this.observedFrames,fps:seconds>0?this.observedFrames/seconds:0,paths:this.observedPaths.size,sections:[...new Set([...this.observedPaths.keys()].map(p=>p.split('.')[0]))]};}
-  receive(frame) { this.observedFrames++;const walk=(v,p='')=>{if(v&&typeof v==='object'&&!Array.isArray(v)){for(const[k,x]of Object.entries(v))walk(x,p?p+'.'+k:k);}else if(this.observedPaths.size<2048||this.observedPaths.has(p))this.observedPaths.set(p,{type:Array.isArray(v)?'array':typeof v});};walk(frame);this.panel.update(frame); this.emit('raw', frame); }
+  receive(frame) { this.observedFrames++;const walk=(v,p='')=>{if(v&&typeof v==='object'&&!Array.isArray(v)){for(const[k,x]of Object.entries(v))walk(x,p?p+'.'+k:k);}else if(this.observedPaths.size<2048||this.observedPaths.has(p))this.observedPaths.set(p,{type:Array.isArray(v)?'array':typeof v});};walk(frame);if(this.panel.received===null)this.hits.reset();
+    this.panel.update(frame);
+    const current=this.panel.frame,role=station(current);
+    if(frame.vehicle){
+      const v=frame.vehicle.state;
+      this.hits.sample({session:this.panel.session,source:this.demo?'demo':'game',role,ship:v?.class_name,
+        hit:v?.annunciators?.hit,faces:v?.shields?.faces,now:this.panel.received});
+    }else if(this.hits.role!==role)this.hits.reset();
+    this.hits.role=role;
+    this.emit('raw', frame); }
   start() {
     this.running = true;
     const connect = () => {

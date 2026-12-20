@@ -121,3 +121,11 @@ When a supported manual gear action has a known starting position and ship, the 
 **Pinned widgets** · In Instruments, open Customize and select a shield gauge, gear indicator or radar altitude. Foot has oxygen and heart rate. Save a named layout to retain the selection. The widget list stores only built-in IDs. A missing or invalid value reads Unavailable.
 
 **Replay** · The last recorded frame card uses only sanitized local timeline data. It remains visibly historical during gaps and never represents a current reading or enables controls.
+
+### Hit alerts
+
+Use **Hit alerts** next to the theme selector to enable or disable a short amber edge and text label. The overlay passes touches through and honors reduced motion. Top means front, bottom means rear. Left and right mark the corresponding shield faces. This is a shield-loss estimate, never an attacker bearing.
+
+A fresh transition from nominal or off to minor or major HIT is required. The bridge compares adjacent vehicle samples up to 500 ms apart. Only a single clear face loss of at least 0.001 of maximum can indicate a side. Bubble shields, ambiguous losses and missing face data give a neutral notice. Missing HIT, an unknown seat or a lost stream cannot establish a hit. A sustained indicator is not repeated. A short burst may coalesce between tablet polls.
+
+See the SDK [incoming projectile indicator](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehicleannunciator/), [annunciator states](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/enums/vehicleannunciator-annunciatorstate/) and [shield-face order](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehicleshields/). Verified with synthetic events only. The live seated sample established subsystem presence, not an impact or shield configuration.

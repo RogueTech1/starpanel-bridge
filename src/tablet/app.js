@@ -16,6 +16,29 @@ historyLine.id='lastKnown';
 historyLine.hidden=true;
 $('status').setAttribute('role','status');
 strip.after(historyLine);
+// Local presentation only. Ignore events already visible when joining a session.
+const splash=document.createElement('div');
+splash.id='hitSplash';splash.hidden=true;splash.setAttribute('role','status');
+const hitPreference=document.createElement('label'),hitEnabled=document.createElement('input');
+hitPreference.className='hit-preference';hitEnabled.type='checkbox';hitEnabled.checked=localStorage.getItem('spHitEdges')!=='off';
+hitPreference.append(hitEnabled,'Hit alerts');$('theme').before(hitPreference);document.body.append(splash);
+let seenHit=0,hitSession='',hideSplash;
+hitEnabled.onchange=()=>{splash.hidden=true;localStorage.setItem('spHitEdges',hitEnabled.checked?'on':'off');};
+function renderHit(snapshot){
+ const event=snapshot.hitEvent;
+ const session=[snapshot.session,snapshot.demo,snapshot.context,snapshot.ship].join('|');
+ if(snapshot.stale||hitSession!==session){
+   splash.hidden=true;hitSession=snapshot.stale?'':session;seenHit=event?.id||0;return;
+ }
+ if(!event||event.id<=seenHit)return;
+ seenHit=event.id;
+ if(!hitEnabled.checked||document.hidden)return;
+ const label=({front:'Front',back:'Rear',left:'Left',right:'Right'})[event.side];
+ splash.dataset.side=label?event.side:'unknown';
+ splash.textContent=(snapshot.demo?'SIMULATED · ':'')+(label?label+' shield hit · estimated':'Hit detected · direction unknown');
+ splash.hidden=false;clearTimeout(hideSplash);
+ hideSplash=setTimeout(()=>{splash.hidden=true;},1150);
+}
 const localAlerts=mountAlerts($('flight'));
 const replayLink=document.createElement('a');replayLink.href='/replay';replayLink.textContent='Logbook / replay';replayLink.className='replay-link';$('showInstruments').after(replayLink);
 const brands={origin:['ORIGIN JUMPWORKS','THE ART OF FLIGHT'],rsi:['ROBERTS SPACE INDUSTRIES','BEYOND THE HORIZON'],anvil:['ANVIL AEROSPACE','MISSION SYSTEMS'],aegis:['AEGIS DYNAMICS','TACTICAL OPERATIONS'],drake:['DRAKE INTERPLANETARY','BUILT TO WORK'],crusader:['CRUSADER INDUSTRIES','FLIGHT OPERATIONS'],misc:['MISC','INDUSTRIAL FLIGHT'],mirai:['MIRAI','PERFORMANCE SYSTEMS'],aopoa:['AOPOA','FLIGHT SYSTEMS'],banu:['BANU','TRADE SYSTEMS'],gatac:['GATAC MANUFACTURE','FLIGHT SYSTEMS'],esperia:['ESPERIA','RECONSTRUCTED FLIGHT'],vanduul:['VANDUUL','COMBAT SYSTEMS'],tumbril:['TUMBRIL','GROUND OPERATIONS'],greycat:['GREYCAT INDUSTRIAL','UTILITY SYSTEMS'],kruger:['KRUGER INTERGALACTIC','PRECISION SYSTEMS'],argo:['ARGO ASTRONAUTICS','WORKSITE OPERATIONS'],consolidated:['CONSOLIDATED OUTLAND','INDEPENDENT EXPLORATION'],alien:['XENO FLIGHT SYSTEMS','UNIVERSAL INTERFACE'],neutral:['STARPANEL','PERSONAL SYSTEMS']};
@@ -140,7 +163,7 @@ function renderStation(){followDisplayDomain();if(tabletPage==='instruments')dra
 
 async function sendAction(action){if(pending||state.stale||!state.armed||state.demo||state.readOnly||!state.actions.some(a=>a.name===action.name))return{ok:false};const confirmNeeded=action.hazardous||/power.*off|open_all|unlock|toggle_all_door/.test(action.name);if(confirmNeeded&&!confirm((action.hazardous?'HAZARDOUS ACTION: ':'')+'Send '+action.label+' ('+action.name+') to Star Citizen?'))return;const observation=watchGear(action.name,state,performance.now());gearWatch=null;pending=true;renderStation();$('commandToast').textContent='Sending '+action.label+'…';try{const result=await api('/api/action',{action:action.name,confirmed:confirmNeeded,session:state.session,seq:state.seq});gearWatch=result.ok?observation:null;
 $('commandToast').textContent=gearWatch?'Gear requested · Waiting for telemetry':action.label+': '+result.message;return result;}catch(e){$('commandToast').textContent=action.label+': '+e.message;return{ok:false};}finally{pending=false;renderStation();}}
-function render(){if(!state)return;localAlerts.update(state);const theme=$('theme').value==='auto'?state.theme:$('theme').value;document.body.dataset.theme=theme;const brand=brands[theme]||brands.neutral;$('brand').textContent=brand[0]+' / '+brand[1];$('interfaceLabel').textContent=['on-foot','eva'].includes(state.context)?'PERSONAL INTERFACE / SUIT':'FLIGHT INTERFACE / MFD';$('ship').textContent=state.stale?'SIGNAL LOST':['on-foot','eva'].includes(state.context)?(state.context==='eva'?'EVA / SUIT INTERFACE':'ON FOOT / PERSONAL INTERFACE'):state.ship?.replace(/_/g,' ').toUpperCase()||'COCKPIT INTERFACE';signal=signalView(state,signal);
+function render(){if(!state)return;renderHit(state);localAlerts.update(state);const theme=$('theme').value==='auto'?state.theme:$('theme').value;document.body.dataset.theme=theme;const brand=brands[theme]||brands.neutral;$('brand').textContent=brand[0]+' / '+brand[1];$('interfaceLabel').textContent=['on-foot','eva'].includes(state.context)?'PERSONAL INTERFACE / SUIT':'FLIGHT INTERFACE / MFD';$('ship').textContent=state.stale?'SIGNAL LOST':['on-foot','eva'].includes(state.context)?(state.context==='eva'?'EVA / SUIT INTERFACE':'ON FOOT / PERSONAL INTERFACE'):state.ship?.replace(/_/g,' ').toUpperCase()||'COCKPIT INTERFACE';signal=signalView(state,signal);
 if(gearWatch){
  const outcome=gearOutcome(gearWatch,state,performance.now());
  if(outcome){$('commandToast').textContent=outcome;gearWatch=null;}

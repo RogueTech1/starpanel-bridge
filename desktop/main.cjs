@@ -554,6 +554,20 @@ app.whenReady().then(async () => {
             await new Promise(resolve=>setTimeout(resolve,950));
             await expectSignal('LIVE');
           }
+          mockFrame.vehicle.state.shields={faces:[1,1,1,1]};
+          mockFrame.vehicle.state.annunciators={hit:'ANNUNCIATOR_STATE_NOMINAL'};
+          await new Promise(resolve=>setTimeout(resolve,400));
+          mockFrame.vehicle.state.shields.faces=[1,1,0,1];
+          mockFrame.vehicle.state.annunciators.hit='ANNUNCIATOR_STATE_MAJOR_ON';
+          await new Promise(resolve=>setTimeout(resolve,800));
+          const splashOk=await mockWindow.webContents.executeJavaScript(`(()=>{
+            const splash=document.getElementById('hitSplash');
+            const ok=!splash.hidden&&splash.dataset.side==='left'&&splash.textContent.includes('estimated')&&getComputedStyle(splash).pointerEvents==='none';
+            const preference=document.querySelector('.hit-preference input');
+            preference.click();const hidden=splash.hidden;preference.click();
+            return ok&&hidden;
+          })()`);
+          if(!splashOk)throw Error('Hit edge or opt-out failed');
           if(mockCalls.length!==1)throw Error('Station switch dispatched a game request');
           result.directActionCheck={transport:'isolated mock',backgroundCalls:0,explicitPresses:1,requests:1,noScheduledControl:true,reconnectChecked:true};
         }finally{clearInterval(mockTimer);mockServer?.stop();mockWindow?.destroy();}
