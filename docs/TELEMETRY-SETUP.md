@@ -125,6 +125,10 @@ CIG now publishes the [Telemetry API guide](https://developers.robertsspaceindus
 
 CIG instructs applications to initiate an action from an actual player button press, **not in a loop or on a timer**, because actions are heavily rate-limited. StarPanel requires explicit player input for each native action. Simulator, replay and spectator paths cannot send game actions.
 
+## LIVE schema extraction update - 20 December 2026
+
+SC Telemetry Deck maintainer evidence from [LIVE build 13468618 / 5.0.205.33738](https://github.com/Sokren/sc-telemetry-deck/commit/a027ac0e05c3c09dc58544596fd3f9d065a3df99) reports that its extracted `sc_extrait.desc` is identical to the earlier 5.0 descriptor. This supports retaining StarPanel's existing LIVE 5 profile; it does **not** prove that this PC can connect, that a frame field is populated, or that an action is accepted. The maintainer's executable command-name table changed to 1,301 entries, but it is not a live action list. Do not copy its names into a panel: StarPanel discovers actions from the authenticated running service with `ListTriggerableActions`, then checks every `TriggerGameAction` response. The last upstream observed action list remains 191 actions on PTU 13461600 / 5.0.205.26720.
+
 ## Tablet interface
 
 The 5.0 schema profile exposes the reviewed 174 game catalog entries plus computed readouts and discovers actions from the running game. Open Tablet cockpit and show a connection QR for the [iPad cockpit interface](TABLET-INTERFACE.md). Authentication stays on the PC; tablet pairing uses a separate key.
