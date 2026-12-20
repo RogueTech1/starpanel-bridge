@@ -99,7 +99,7 @@ async function refresh() {
     }
     $('switchStatus').textContent=Object.entries(s.switchStatus??{}).map(([name,status])=>`${name}: ${status}`).join('\n')||'No maintained-switch positions received.';
     if(!$('master').classList.contains('hidden'))$('masterFlashLog').textContent=s.flash.log.join('\n');
-    if(document.activeElement!==$('apiPort'))$('apiPort').value=s.apiEndpoint.split(':').at(-1);$('apiEndpoint').textContent=s.apiEndpoint;$('passphraseStatus').textContent=s.gamePassphraseSaved?'A passphrase is saved.':'No passphrase saved.';
+    if(document.activeElement!==$('apiPort'))$('apiPort').value=s.apiEndpoint.split(':').at(-1);$('apiEndpoint').textContent=s.apiEndpoint;$('passphraseStatus').textContent=s.packet?.error?.startsWith('Game access refused')?s.packet.error:s.gamePassphraseSaved?'A passphrase is saved.':'No passphrase saved.';
     if(!$('raw').classList.contains('hidden')){$('rawFrame').textContent = JSON.stringify(s.raw, null, 2); $('log').textContent = s.logs.map(l => `${l.time} ${l.message}`).join('\n');}
   } catch(e) {$('status').textContent = e.message;}
   setTimeout(refresh, 400);

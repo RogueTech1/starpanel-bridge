@@ -525,12 +525,29 @@ app.whenReady().then(async () => {
           await new Promise(resolve=>setTimeout(resolve,3500));
           await mockWindow.webContents.executeJavaScript(`document.querySelector('[data-action="v_invoke_ping"]').dispatchEvent(new PointerEvent('pointerup'))`);
           clearInterval(mockTimer);
+          const expectSignal=async label=>{
+            const ok=await mockWindow.webContents.executeJavaScript(`document.getElementById('status').textContent===${JSON.stringify(label)} &&
+              (document.querySelector('[data-action="v_invoke_ping"]:enabled')!==null)===${label==='LIVE'} &&
+              document.getElementById('lastKnown').hidden===${label==='LIVE'}`);
+            if(!ok)throw Error('Incorrect served cockpit status or controls: '+label);
+          };
+          await expectSignal('LIVE');
+          await new Promise(resolve=>setTimeout(resolve,3000));
+          await expectSignal('STALE');
           mockBridge.panel.disconnect('Synthetic connection lost');
           await new Promise(resolve=>setTimeout(resolve,900));
+          await expectSignal('OFFLINE');
           mockBridge.panel.actions=new Set(['v_invoke_ping']);
           mockTimer=setInterval(()=>mockBridge.receive(mockFrame),100);
           await new Promise(resolve=>setTimeout(resolve,3500));
           if(mockCalls.length!==1)throw Error('Hold, release or reconnect dispatched a game request');
+          await expectSignal('LIVE');
+          for(const role of ['CREW','PILOT']){
+            mockFrame.actor.state.crew_role='ACTOR_CREW_ROLE_'+role;
+            await new Promise(resolve=>setTimeout(resolve,950));
+            await expectSignal('LIVE');
+          }
+          if(mockCalls.length!==1)throw Error('Station switch dispatched a game request');
           result.directActionCheck={transport:'isolated mock',backgroundCalls:0,explicitPresses:1,requests:1,noScheduledControl:true,reconnectChecked:true};
         }finally{clearInterval(mockTimer);mockServer?.stop();mockWindow?.destroy();}
         if (result.ack.ok || result.before.stale || result.after.values.gear !== 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED' || result.cards !== 8) throw Error(JSON.stringify(result));

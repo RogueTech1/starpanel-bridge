@@ -38,6 +38,11 @@ export class Bridge extends EventEmitter {
         const message=err?.message??'Disconnected';
         this.panel.disconnect(message.includes('ECONNREFUSED') ? `No local telemetry server on ${this.game.address??'127.0.0.1:2942'}. Enable startup settings and restart both RSI Launcher and the game. This PTU build may disable the service.` : message);
         this.log(`Game disconnected: ${message}`);
+        // Authentication requires user intervention. Reconnecting with the same secret cannot repair it.
+        if (err?.code===16 || err?.code===7) {
+          this.panel.disconnect('Game access refused. Check permissions and save the current passphrase in Game connection.');
+          return;
+        }
         if (this.running) this.retry = setTimeout(connect, 3000);
       });
       void this.refreshActions();

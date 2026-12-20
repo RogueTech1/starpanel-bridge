@@ -27,3 +27,27 @@ export function controlPresentation(action,fields){let spec=exact[action.name],m
 const feedback=spec?(fields.find(f=>f.path===spec[0]&&f.value!==null&&f.value!==undefined)??null):null;let active=false;if(feedback){const actual=typeof feedback.value==='boolean'?feedback.value:String(feedback.value).split('_').at(-1);active=spec[3]===undefined?(actual===true||['DEPLOYED','OPENED','LOCKED'].includes(actual)):actual===spec[3];}return{label:spec?.[1]||compact[action.name]?.[0]||action.label,icon:spec?.[2]||compact[action.name]?.[1]||(/emote/.test(action.name)?'personal':/mining/.test(action.name)?'mining':/salvage|tractor/.test(action.name)?'salvage':/weapon/.test(action.name)?'target':'systems'),feedback,active};}
 export function gaugeFraction(field,fields){if(typeof field.value!=='number'||!Number.isFinite(field.value))return null;const maximum=fields.find(f=>f.path===field.path.replace(/\.current$/,'.max'))?.value;if(/^actor\.vitals\.(health|oxygen|hunger|thirst)\.current$/.test(field.path)&&typeof maximum==='number'&&Number.isFinite(maximum)&&maximum>0)return Math.max(0,Math.min(1,field.value/maximum));if(/^(vehicle\.state\.(shields\.level|health|flight\.instruments\.hydrogen_fuel)|derived\.weapon_ready_fraction)$/.test(field.path)&&field.value>=0&&field.value<=1)return field.value;return null;}
 export function locationText(value){if(!Array.isArray(value))return typeof value==='string'?value:'';return value.map(item=>typeof item==='string'?item:item?.display_name||item?.name||'').filter(Boolean).join(' / ');}
+
+// Presentation only. Last-known readings never enter the live fields or action list.
+export function signalView(snapshot,previous=null){
+  const live=!snapshot.stale;
+  const same=previous && previous.session===snapshot.session && previous.demo===snapshot.demo;
+  const status=live?'LIVE':snapshot.age==null?'OFFLINE':'STALE';
+  const keys=['vehicle.state.flight.instruments.speed','vehicle.state.flight.instruments.altitude','actor.vitals.heart_rate'];
+  const labels=['Speed','Altitude','Heart rate'],units=['m/s','m','bpm'];
+  const readings=live?keys.flatMap((key,i)=>{
+    const value=snapshot.fields.find(f=>f.path===key)?.value;
+    return Number.isFinite(value)?[labels[i]+' '+Math.round(value)+' '+units[i]]:[];
+  }):same?previous.readings:[];
+  const label=snapshot.demo?'SIMULATOR'+(live?'':' · '+status):status+(snapshot.readOnly?' · VIEW ONLY':'');
+  const age=Number.isFinite(snapshot.age)?Math.max(0,snapshot.age):null;
+  return {session:snapshot.session,demo:snapshot.demo,readings,label,
+    detail:snapshot.demo&&live?'Synthetic telemetry':age===null?'No signal':age<1000?age+' ms':(age/1000).toFixed(1)+' s since frame',
+    history:live?'':readings.length?'Last known · '+readings.join(' · '):'Readings unavailable'};
+}
+
+export function stationChange(snapshot,automatic,previous){
+  if(!automatic||snapshot.stale||!['pilot','crew','turret','on-foot','eva'].includes(snapshot.context))return null;
+  const mode=snapshot.context+':'+snapshot.operation;
+  return mode===previous?null:{mode,banks:automaticBanks(snapshot)};
+}

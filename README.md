@@ -8,6 +8,10 @@ A Star Citizen companion for an interactive tablet cockpit, second-monitor instr
 
 Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/Codex).
 
+## Before installing
+
+Use this free community app on your gaming PC and your own paired peripherals. The game connection stays on loopback. Optional tablet and IP panel access sends readings over unencrypted LAN connections. Only enable it on a trusted private network. Keep the game passphrase on the PC. Desktop update checks contact GitHub without gameplay data. Read [security and incident guidance](SECURITY.md). Controls require supported actions and direct player input. Use Simulator to explore without sending commands.
+
 ## Get started
 
 **[Download StarPanel Bridge for Windows](https://github.com/RogueTech1/starpanel-bridge/releases/latest)** · Choose the Setup EXE. The installer is unsigned. For LIVE passphrase support use 0.17.0 or newer. Start in **Simulator** to explore without a game or board.

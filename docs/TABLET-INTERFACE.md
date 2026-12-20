@@ -105,3 +105,11 @@ A local authenticated LIVE 5.0 observation on 18 December 2026 received 869 fram
 Automated checks cover authentication, freshness, complete discovery, mode selection, real-feedback binding, missing/false/zero values and bounded holds. Browser QA used synthetic data and a mocked action transport for paging, acknowledgments without optimistic state, QR reopening and 1024 × 768 / 768 × 1024 sizing. Actual iPad Safari and every physical seat transition still require device validation.
 
 Implementation: `src/tablet/cockpit.js` contains panel/feedback presentation rules; `src/tablet/app.js` renders the cockpit; `src/tablet-server.mjs` authenticates and relays API commands. Run `npm run verify` and build with `npm run dist`. See [Reproducing](REPRODUCING.md) and [panel research](TABLET-PANEL-RESEARCH.md).
+
+## Signal and station changes
+
+In the 0.17.3 development build, **LIVE** means the bridge has a fresh frame. **STALE** means the last frame is over two seconds old. **OFFLINE** means the game or bridge connection is lost. Controls clear on loss of freshness. A muted last-known summary may retain speed, altitude or heart rate from the same session. It cannot feed alerts or commands. Missing data stays unavailable. Simulator and replay are read-only.
+
+**Auto station** follows fresh pilot, crew, turret, on-foot and EVA context. Select a control bank to pin your choices for that mode, then enable Auto station to follow again. Switching presentation never sends game commands. Saved Ship and Foot instrument layouts remain separate.
+
+The status and station patterns were independently implemented with reference to [StarDeck](https://github.com/cig-oss/sc-stardeck-plugin). This is a web cockpit, with no native Stream Deck adapter. See [network privacy](../SECURITY.md) before pairing.

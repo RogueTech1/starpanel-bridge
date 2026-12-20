@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.3 — development
+
+Identify stale and offline readings without activating controls. Follow only fresh station changes and respect pinned panels. Pause game stream reconnection on authentication rejection so a user can correct the passphrase.
+
 ## 0.17.2 — manual game actions
 
 Every native radar ping now requires a separate player press. Polling, holding a button, changing modes and reconnecting cannot trigger a ping.

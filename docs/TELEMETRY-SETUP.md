@@ -1,5 +1,7 @@
 # Enable and verify game telemetry
 
+**Rejected passphrase** · From 0.17.3, a game authentication or permission refusal pauses stream reconnection. Check game permissions, then enter and save the current passphrase under Game connection to restart. Temporary network errors still reconnect. Never put the game passphrase in a QR code or tablet.
+
 This is StarPanel's own reproducible setup reference, checked against [SC Telemetry Deck's setup and API research](SC-TELEMETRY-DECK.md) on 26 November 2026. Commands below configure the game, not a board. Keep using the LIVE descriptor for LIVE; a newer PTU descriptor does not enable a disabled game service.
 
 ## Current LIVE 5.0 Windows setup
