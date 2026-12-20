@@ -40,3 +40,18 @@ test('rejected credentials pause stream retries while temporary errors recover',
     }finally{bridge.stop();}
   }
 });
+import {watchGear,gearOutcome} from '../src/tablet/cockpit.js';
+test('gear requires later fresh same-ship feedback, never just a request or an elapsed timer',()=>{
+  const sample=(seq,value)=>({session:'a',ship:'synthetic',seq,fields:[{path:'vehicle.state.flight.state.gear',value}]});
+  const initial=sample(2,'RETRACTED'),later=sample(3,'DEPLOYED');
+  const watch=watchGear('v_deploy_landing_system',initial,0);
+  assert.equal(gearOutcome(watch,sample(2,'DEPLOYED'),100),null);
+  assert.equal(gearOutcome(watch,sample(3,'DEPLOYING'),200),null);
+  assert.equal(gearOutcome(watch,later,300),'Observed · Gear deployed');
+  assert.equal(gearOutcome(watch,initial,10000),'No change observed');
+  for(const patch of [{ship:'new'},{session:'b'},{stale:true},{readOnly:true},{demo:true}]){
+    assert.match(gearOutcome(watch,{...later,...patch},100),/unavailable/);
+  }
+  assert.equal(watchGear('v_deploy_landing_system',later,0),null);
+  assert.equal(watchGear('v_invoke_ping',initial,0),null);
+});

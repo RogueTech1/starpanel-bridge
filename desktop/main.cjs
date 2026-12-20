@@ -476,6 +476,13 @@ app.whenReady().then(async () => {
         if(!await display.webContents.executeJavaScript(`document.getElementById('ship').textContent!=='SIGNAL LOST'&&!document.getElementById('status').classList.contains('offline')`))throw Error('Dashboard screenshots lack fresh simulator data');
         tabletCheck.canvas={keyboard:true,pointerMove:true,pointerResize:true,persisted:true,viewSelection:true,portraitFits:true,freshSimulator:true};
         await display.webContents.executeJavaScript(`document.getElementById('showCockpit').click();`);
+        for(const [width,height] of [[1280,800],[800,1280]]){
+          display.setContentSize(width,height);
+          await new Promise(resolve=>setTimeout(resolve,400));
+          const valid=await display.webContents.executeJavaScript("document.documentElement.scrollWidth<=innerWidth && !!document.getElementById('signalStrip') && document.getElementById('status').textContent.includes('SIMULATOR')");
+          if(!valid)throw Error('Cockpit viewport or simulator status failed');
+          fs.writeFileSync(path.join(out,'desktop-cockpit-'+width+'x'+height+'.png'),(await display.webContents.capturePage()).toPNG());
+        }
         if(tabletCheck.themeOptions<10)throw Error('Manufacturer choices missing');display.setSize(1024,768);await new Promise(resolve=>setTimeout(resolve,150));fs.writeFileSync(path.join(out,'desktop-tablet-cockpit.png'),(await display.webContents.capturePage()).toPNG());display.setSize(600,900);await new Promise(resolve=>setTimeout(resolve,150));const fits=await display.webContents.executeJavaScript('document.documentElement.scrollWidth<=innerWidth');if(!fits)throw Error('Tablet has horizontal overflow at 600px');fs.writeFileSync(path.join(out,'desktop-tablet-narrow.png'),(await display.webContents.capturePage()).toPNG());display.close();result.screenCheck=screenCheck;result.tabletCheck=tabletCheck;
         await win.webContents.executeJavaScript(`document.querySelector('nav [data-tab="screens"]').click();document.getElementById('displayView').value='replay';document.getElementById('openDisplay').click();`);
         await new Promise(resolve=>setTimeout(resolve,900));const replayWindow=[...displayWindows].at(-1);if(!replayWindow)throw Error('Replay entry point did not open');
@@ -560,6 +567,18 @@ app.whenReady().then(async () => {
         await win.webContents.executeJavaScript(`document.getElementById('welcome').open=false;document.querySelector('[data-tab="editor"]').click();document.getElementById('componentList').children[2].click();window.scrollTo(0,0);`);
         await new Promise(resolve=>setTimeout(resolve,300));
         fs.writeFileSync(path.join(out, 'desktop-designer.png'), (await win.webContents.capturePage()).toPNG());
+        await win.webContents.executeJavaScript(`(async()=>{
+          document.getElementById('guidedBoard').value='esp32c3supermini';
+          document.getElementById('guidedTemplate').value='gear-button';
+          await document.getElementById('guidedPreview').onclick();
+          const legend=document.getElementById('guidedLegend');
+          legend.querySelector('button').click();
+          if(!legend.textContent.includes('Nothing sent')||!legend.textContent.includes('v_deploy_landing_system'))throw Error('Dry-run legend failed');
+          legend.closest('article').scrollIntoView({block:'center'});
+        })()`);
+        if(smokeActionCalls)throw Error('Dry run invoked a game action');
+        await new Promise(resolve=>setTimeout(resolve,300));
+        fs.writeFileSync(path.join(out,'desktop-guided-test.png'),(await win.webContents.capturePage()).toPNG());
         await win.webContents.executeJavaScript(`document.querySelector('[data-tab="panels"]').click();window.scrollTo(0,0);`);
         fs.writeFileSync(path.join(out, 'desktop-demo.png'), (await win.webContents.capturePage()).toPNG());
         await win.webContents.executeJavaScript(`document.querySelector('[data-tab="reference"]').click();document.getElementById('reference').scrollIntoView({block:'start'});`);

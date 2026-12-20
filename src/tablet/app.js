@@ -3,14 +3,19 @@ import {instrumentPreferences,moveInstrument} from './tablet-layout.js';
 import {mountAlerts} from './alert-ui.js';
 import {mountLayoutLibrary} from './layout-library-ui.js';
 import {createGridEditor} from './grid-ui.js';
-import {availablePanels,stationChange,signalView,controlPresentation,gaugeFraction,locationText} from './cockpit.js';
+import {availablePanels,stationChange,signalView,watchGear,gearOutcome,controlPresentation,gaugeFraction,locationText} from './cockpit.js';
 const $=id=>document.getElementById(id);let state=null,csrf='',pending=false;
-let signal=null;
+let signal=null,gearWatch=null;
+const strip=document.createElement('div');
+strip.id='signalStrip';
+const source=document.createElement('strong'),station=document.createElement('span'),age=document.createElement('span');
+strip.append(source,station,age);
+document.querySelector('header').after(strip);
 const historyLine=document.createElement('div');
 historyLine.id='lastKnown';
 historyLine.hidden=true;
 $('status').setAttribute('role','status');
-document.querySelector('header').after(historyLine);
+strip.after(historyLine);
 const localAlerts=mountAlerts($('flight'));
 const replayLink=document.createElement('a');replayLink.href='/replay';replayLink.textContent='Logbook / replay';replayLink.className='replay-link';$('showInstruments').after(replayLink);
 const brands={origin:['ORIGIN JUMPWORKS','THE ART OF FLIGHT'],rsi:['ROBERTS SPACE INDUSTRIES','BEYOND THE HORIZON'],anvil:['ANVIL AEROSPACE','MISSION SYSTEMS'],aegis:['AEGIS DYNAMICS','TACTICAL OPERATIONS'],drake:['DRAKE INTERPLANETARY','BUILT TO WORK'],crusader:['CRUSADER INDUSTRIES','FLIGHT OPERATIONS'],misc:['MISC','INDUSTRIAL FLIGHT'],mirai:['MIRAI','PERFORMANCE SYSTEMS'],aopoa:['AOPOA','FLIGHT SYSTEMS'],banu:['BANU','TRADE SYSTEMS'],gatac:['GATAC MANUFACTURE','FLIGHT SYSTEMS'],esperia:['ESPERIA','RECONSTRUCTED FLIGHT'],vanduul:['VANDUUL','COMBAT SYSTEMS'],tumbril:['TUMBRIL','GROUND OPERATIONS'],greycat:['GREYCAT INDUSTRIAL','UTILITY SYSTEMS'],kruger:['KRUGER INTERGALACTIC','PRECISION SYSTEMS'],argo:['ARGO ASTRONAUTICS','WORKSITE OPERATIONS'],consolidated:['CONSOLIDATED OUTLAND','INDEPENDENT EXPLORATION'],alien:['XENO FLIGHT SYSTEMS','UNIVERSAL INTERFACE'],neutral:['STARPANEL','PERSONAL SYSTEMS']};
@@ -100,8 +105,17 @@ function renderStation(){followDisplayDomain();$('quickActions').classList.toggl
  $('cockpitGuard').textContent=state.readOnly?'READ-ONLY DISPLAY · Layout controls only.':state.stale?'SIGNAL LOST · Values unavailable. Controls paused.':state.demo?'SIMULATOR · Preview data. Tablet controls disabled.':!state.armed?'CONTROLS PAUSED · Check desktop Live controls and game API support.':'API CONTROLS READY · Indicators follow game telemetry.';
 }
 
-async function sendAction(action){if(pending||state.stale||!state.armed||state.demo||state.readOnly||!state.actions.some(a=>a.name===action.name))return{ok:false};const confirmNeeded=action.hazardous||/power.*off|open_all|unlock|toggle_all_door/.test(action.name);if(confirmNeeded&&!confirm((action.hazardous?'HAZARDOUS ACTION: ':'')+'Send '+action.label+' ('+action.name+') to Star Citizen?'))return;pending=true;renderStation();$('commandToast').textContent='Sending '+action.label+'…';try{const result=await api('/api/action',{action:action.name,confirmed:confirmNeeded,session:state.session,seq:state.seq});$('commandToast').textContent=action.label+': '+result.message;return result;}catch(e){$('commandToast').textContent=action.label+': '+e.message;return{ok:false};}finally{pending=false;renderStation();}}
+async function sendAction(action){if(pending||state.stale||!state.armed||state.demo||state.readOnly||!state.actions.some(a=>a.name===action.name))return{ok:false};const confirmNeeded=action.hazardous||/power.*off|open_all|unlock|toggle_all_door/.test(action.name);if(confirmNeeded&&!confirm((action.hazardous?'HAZARDOUS ACTION: ':'')+'Send '+action.label+' ('+action.name+') to Star Citizen?'))return;const observation=watchGear(action.name,state,performance.now());gearWatch=null;pending=true;renderStation();$('commandToast').textContent='Sending '+action.label+'…';try{const result=await api('/api/action',{action:action.name,confirmed:confirmNeeded,session:state.session,seq:state.seq});gearWatch=result.ok?observation:null;
+$('commandToast').textContent=gearWatch?'Gear requested · Waiting for telemetry':action.label+': '+result.message;return result;}catch(e){$('commandToast').textContent=action.label+': '+e.message;return{ok:false};}finally{pending=false;renderStation();}}
 function render(){if(!state)return;localAlerts.update(state);const theme=$('theme').value==='auto'?state.theme:$('theme').value;document.body.dataset.theme=theme;const brand=brands[theme]||brands.neutral;$('brand').textContent=brand[0]+' / '+brand[1];$('interfaceLabel').textContent=['on-foot','eva'].includes(state.context)?'PERSONAL INTERFACE / SUIT':'FLIGHT INTERFACE / MFD';$('ship').textContent=state.stale?'SIGNAL LOST':['on-foot','eva'].includes(state.context)?(state.context==='eva'?'EVA / SUIT INTERFACE':'ON FOOT / PERSONAL INTERFACE'):state.ship?.replace(/_/g,' ').toUpperCase()||'COCKPIT INTERFACE';signal=signalView(state,signal);
+if(gearWatch){
+ const outcome=gearOutcome(gearWatch,state,performance.now());
+ if(outcome){$('commandToast').textContent=outcome;gearWatch=null;}
+}
+source.textContent=signal.label;
+strip.dataset.fresh=String(!state.stale);
+station.textContent=state.stale?'Station unavailable':[state.context,state.operation].filter((s,i,a)=>s&&s!=='unknown'&&a.indexOf(s)===i).join(' / ').toUpperCase()||'Station unavailable';
+age.textContent=signal.detail;
 $('status').textContent=signal.label;
 $('age').textContent=signal.detail;
 historyLine.hidden=!signal.history;

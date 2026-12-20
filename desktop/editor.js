@@ -52,10 +52,38 @@
  });
 
  let guidedDraft=null;
- function showGuided(result){$('guidedResult').textContent=[result.board,result.valid?'WIRING CHECK PASSED':'FIX WIRING BEFORE PROGRAMMING',...result.errors.map(e=>'Error: '+e),...result.warnings.map(e=>'Note: '+e),'','WIRING',...result.wiring.map(w=>w.part+': '+w.connection),'','SYNTHETIC PREVIEW',...result.preview.map(p=>p.label+': '+(p.action?p.action+' · '+(p.available?'advertised':'reference only'):(p.value===null?'Unavailable':String(p.value)))),result.note].join('\n');}
- $('guidedPreview').onclick=async()=>{try{const result=await window.bridge.guidedPreview({board:$('guidedBoard').value,template:$('guidedTemplate').value});guidedDraft=result.valid?result.profile:null;showGuided(result);$('guidedSave').disabled=!guidedDraft;}catch(error){guidedDraft=null;$('guidedSave').disabled=true;$('guidedResult').textContent=error.message;}};
- for(const id of ['guidedBoard','guidedTemplate'])$(id).onchange=()=>{guidedDraft=null;$('guidedSave').disabled=true;$('guidedResult').textContent='Selection changed. Preview the starter to review its wiring.';};
- $('guidedReview').onclick=async()=>{try{commit();const result=await window.bridge.guidedPreview({profile:model});showGuided(result);guidedDraft=null;$('guidedSave').disabled=true;}catch(error){$('guidedResult').textContent=error.message;}};
+ function showLegend(result){
+   const root=$('guidedLegend');
+   root.replaceChildren();
+   if(!result.valid)return;
+   const table=document.createElement('table'),status=document.createElement('p');
+   status.setAttribute('role','status');
+   const header=table.createTHead().insertRow();
+   for(const text of ['Pin','Panel legend','Mapping','Dry run']){
+     const th=document.createElement('th');th.textContent=text;th.scope='col';header.append(th);
+   }
+   const rows=table.createTBody();
+   for(const part of result.profile.components){
+     const row=rows.insertRow();
+     for(const text of [part.pin===undefined?'I²C':'GPIO '+part.pin,part.label,part.path||part.action])row.insertCell().textContent=text;
+     const cell=row.insertCell();
+     if(part.kind!=='button'){cell.textContent=part.kind==='switch'?'Diagnostic only':'Readout';continue;}
+     const button=document.createElement('button');
+     button.type='button';button.textContent='Test press';
+     button.setAttribute('aria-label','Test '+part.label+' offline');
+     // A dry run is a local legend lookup. Never invoke bridge IPC or a device.
+     button.onclick=()=>{
+       const mapped=result.preview.find(item=>item.action===part.action);
+       status.textContent='SIMULATION · GPIO '+part.pin+' → '+part.action+' · '+(mapped?.available?'Advertised by current source':'Reference only')+' · Nothing sent';
+     };
+     cell.append(button);
+   }
+   root.append(table,status);
+ }
+ function showGuided(result){showLegend(result);$('guidedResult').textContent=[result.board,result.valid?'WIRING CHECK PASSED':'FIX WIRING BEFORE PROGRAMMING',...result.errors.map(e=>'Error: '+e),...result.warnings.map(e=>'Note: '+e),'','WIRING',...result.wiring.map(w=>w.part+': '+w.connection),'','SYNTHETIC PREVIEW',...result.preview.map(p=>p.label+': '+(p.action?p.action+' · '+(p.available?'advertised':'reference only'):(p.value===null?'Unavailable':String(p.value)))),result.note].join('\n');}
+ $('guidedPreview').onclick=async()=>{$('guidedLegend').replaceChildren();try{const result=await window.bridge.guidedPreview({board:$('guidedBoard').value,template:$('guidedTemplate').value});guidedDraft=result.valid?result.profile:null;showGuided(result);$('guidedSave').disabled=!guidedDraft;}catch(error){guidedDraft=null;$('guidedSave').disabled=true;$('guidedResult').textContent=error.message;}};
+ for(const id of ['guidedBoard','guidedTemplate'])$(id).onchange=()=>{$('guidedLegend').replaceChildren();guidedDraft=null;$('guidedSave').disabled=true;$('guidedResult').textContent='Selection changed. Preview the starter to review its wiring.';};
+ $('guidedReview').onclick=async()=>{$('guidedLegend').replaceChildren();try{commit();const result=await window.bridge.guidedPreview({profile:model});showGuided(result);guidedDraft=null;$('guidedSave').disabled=true;}catch(error){$('guidedResult').textContent=error.message;}};
  $('guidedSave').onclick=async()=>{if(!guidedDraft)return;try{load(structuredClone(guidedDraft));await save();guidedDraft=null;$('guidedSave').disabled=true;$('guidedResult').textContent='Saved as a new design. Review the advanced editor and wiring, then program when ready. No board or game commands were sent.';}catch(error){$('guidedResult').textContent=error.message;}};
  $('newPanel').onclick=fresh;$('savePanel').onclick=safely(save);$('sharePanel').onclick=safely(async()=>{await save();await window.bridge.sharePanel(model.id);});$('importPanel').onclick=safely(async()=>{const p=await window.bridge.importPanel();if(p)load(p);});$('savedPanels').onchange=()=>{const p=saved.find(p=>p.id===$('savedPanels').value);if(p)load(p);};
  for(const kind of ['button','switch','readout','led'])$('add'+kind[0].toUpperCase()+kind.slice(1)).onclick=safely(()=>add(kind));

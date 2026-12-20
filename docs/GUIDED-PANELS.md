@@ -13,3 +13,7 @@ Open **Panel designer**. Choose your exact board in **Guided start**, then choos
 Synthetic preview is an offline software check. It preserves zero values, labels missing feedback unavailable and never executes an input action. Reference-only mappings can be saved for later; actual use still requires fresh feedback, an advertised native API action and enabled controls. No keyboard, mouse or HID emulation is supported. Physical wiring and real-game operation still require bench/in-game validation.
 
 Follow the displayed power and logic-voltage notes and the [hardware guide](HARDWARE.md). OLED starters use SSD1306 128×64 at 0x3C with the selected board's SDA/SCL. Buttons use internal pull-ups to GND. WS2812 chains use an external supply, common ground and appropriate signal-level translation; do not power them from a GPIO. Review [advanced programming](PROGRAMMING.md) and [designer](DESIGNER.md) when extending a starter.
+
+### Try a button without a board
+
+In Panel designer choose your board, then **Gear deploy button + readout** and **Preview starter**. The pin legend lists the button and display connection. **Test press** shows the mapped API name locally. It never sends a game command, writes a design or touches USB. A simulated or reference mapping does not establish live support. Review conflicts, then save as a new design. Use the component editor to change pins, momentary actions and output paths. Check current wiring again before choosing a port and programming explicitly. Maintained switch reports are diagnostic only.

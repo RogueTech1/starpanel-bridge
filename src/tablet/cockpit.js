@@ -51,3 +51,24 @@ export function stationChange(snapshot,automatic,previous){
   const mode=snapshot.context+':'+snapshot.operation;
   return mode===previous?null:{mode,banks:automaticBanks(snapshot)};
 }
+
+// Observe an endpoint transition only. A successful RPC is not gear feedback.
+function gearState(snapshot){
+  const raw=snapshot.fields.find(f=>f.path==='vehicle.state.flight.state.gear')?.value;
+  return typeof raw==='string'?raw.split('_').at(-1):null;
+}
+export function watchGear(action,snapshot,now){
+  const before=gearState(snapshot);
+  if(snapshot.stale||snapshot.demo||snapshot.readOnly||!snapshot.ship||!['DEPLOYED','RETRACTED'].includes(before))return null;
+  const target=({v_deploy_landing_system:'DEPLOYED',v_retract_landing_system:'RETRACTED',
+    v_toggle_landing_system:before==='DEPLOYED'?'RETRACTED':'DEPLOYED'})[action];
+  if(!target||target===before)return null;
+  return {session:snapshot.session,ship:snapshot.ship,seq:snapshot.seq,target,deadline:now+10000};
+}
+export function gearOutcome(watch,snapshot,now){
+  if(snapshot.stale||snapshot.demo||snapshot.readOnly||snapshot.session!==watch.session||snapshot.ship!==watch.ship)
+    return 'Gear feedback unavailable · Signal or ship changed';
+  if(now>=watch.deadline)return 'No change observed';
+  if(snapshot.seq>watch.seq&&gearState(snapshot)===watch.target)return 'Observed · Gear '+watch.target.toLowerCase();
+  return null;
+}

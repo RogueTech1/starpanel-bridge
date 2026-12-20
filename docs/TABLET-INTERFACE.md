@@ -113,3 +113,7 @@ In the 0.17.3 development build, **LIVE** means the bridge has a fresh frame. **
 **Auto station** follows fresh pilot, crew, turret, on-foot and EVA context. Select a control bank to pin your choices for that mode, then enable Auto station to follow again. Switching presentation never sends game commands. Saved Ship and Foot instrument layouts remain separate.
 
 The status and station patterns were independently implemented with reference to [StarDeck](https://github.com/cig-oss/sc-stardeck-plugin). This is a web cockpit, with no native Stream Deck adapter. See [network privacy](../SECURITY.md) before pairing.
+
+### Gear request feedback
+
+When a supported manual gear action has a known starting position and ship, the tablet waits up to ten seconds for a later fresh sample showing the target position. An observed change describes telemetry, not proof of causation. The request is never retried. A missing transition shows **No change observed**. A stale signal or changed ship ends observation. Without usable feedback, only the API response is available.

@@ -32,3 +32,8 @@ body{background:#091016;color:#e0eaf0}.sidebar{background:#0d1821;border-color:#
 .update-card [hidden],#updateBadge[hidden] {display:none}
 #updateBody {white-space:pre-wrap;overflow-wrap:anywhere;max-height:16rem;overflow:auto}
 #updateStatus {color:#80f3db}
+#guidedLegend { overflow-x:auto }
+#guidedLegend table { width:100%; border-collapse:collapse; margin-top:12px }
+#guidedLegend td,#guidedLegend th { text-align:left; padding:8px; border-bottom:1px solid #275061; overflow-wrap:anywhere }
+#guidedLegend th,#guidedLegend p { color:#89ebdf }
+#guidedLegend button { min-height:44px; white-space:nowrap }
