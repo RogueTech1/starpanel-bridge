@@ -12,7 +12,7 @@ Starting with 0.17.1, open **Help & about → Check for updates**. The desktop a
 
 Review the notes, then choose **Download unsigned installer**. The app checks the exact release asset, size and SHA-256 and reveals it in a new folder under Downloads. If verification fails, retry later. Do not run a partial download. The checksum cannot verify publisher identity. Keep Windows security protections enabled.
 
-Save panel edits, finish any firmware upload, back up your designs and quit StarPanel from the tray before manually running Setup. The updater never runs the file, restarts the app or changes your settings. Cross-version upgrades still need validation.
+Save panel edits, finish any firmware upload, back up your designs and quit StarPanel from the tray before manually running Setup. The updater never runs the file, restarts the app or changes your settings. Windows CI checks upgrades from 0.17.0 at the default per-user location using synthetic profile files.
 
 ## Connect the game
 
@@ -68,13 +68,13 @@ For standalone boards, connect their USB ports under **Devices & controls**, cho
 
 ## Controls and tray operation
 
-**Enable controls** is off at each app start. Inputs call advertised game API actions only. LIVE 4.10.3 is readout-only; an action-capable build must expose its action RPCs and advertise the selected action. Maintained switches act only with fresh feedback and recent physical positions.
+StarPanel uses supported native game API actions only, with no input emulation. Each explicit press can request one currently advertised action. Maintained-switch snapshots are diagnostic only and never trigger automatic reconciliation. Radar Pulse Repeat is the only timed action. It starts off and requires explicit opt-in. CIG recommends direct player input instead of timers. See [API behavior](API-ONLY.md). LIVE 4.10.3 is readout-only.
 
 Close the window to keep panels running. Click the tray icon to reopen it. Tray menu → **Start with Windows** enables automatic tray startup. Tray menu → **Quit** stops telemetry and releases serial ports. Reinstalling preserves designs; back up `%APPDATA%\StarCitizenHardwareBridge` before manually resetting app data.
 
 
 ## Offline help and AI assistance
 
-**About & help → Offline guides** opens the documentation bundled with the installer. For custom assistance, install the included [AI skill](AI-ASSISTANT.md); the release includes a separate skill ZIP for sharing. The [Live Data tab](DESIGNER.md#live-data-view) inspects current fields at 1 Hz only while visible; tray operation continues without rendering it.
+**Help & about → Offline guides** opens the documentation bundled with the installer. For custom assistance, install the included [AI skill](AI-ASSISTANT.md); the release includes a separate skill ZIP for sharing. The [Live Data tab](DESIGNER.md#live-data-view) inspects current fields at 1 Hz only while visible; tray operation continues without rendering it.
 
 Guides on `main` can be newer than the released installer. For current sample data and helper scripts, use a [source checkout](REPRODUCING.md) and [data-reuse instructions](DATA-REUSE.md). A locally rebuilt installer includes the current data and example designs; advanced source/script links refer to the repository checkout.

@@ -524,7 +524,7 @@ app.whenReady().then(async () => {
         trayMenu.items.find(item => item.label === 'Open StarPanel Bridge').click();
         trayChecks.menuRestoresWindow = win.isVisible();
         if (Object.values(trayChecks).some(value => !value)) throw Error(JSON.stringify(trayChecks));
-        fs.writeFileSync(path.join(out, 'desktop-smoke.json'), JSON.stringify({...result, trayChecks, packaged: app.isPackaged, configPath, errors}, null, 2));
+        fs.writeFileSync(path.join(out, 'desktop-smoke.json'), JSON.stringify({...result, trayChecks, updaterUiVersion:app.getVersion(), packaged: app.isPackaged, configPath, errors}, null, 2));
         await win.webContents.executeJavaScript(`document.getElementById('welcome').open=false;document.querySelector('[data-tab="editor"]').click();document.getElementById('componentList').children[2].click();window.scrollTo(0,0);`);
         await new Promise(resolve=>setTimeout(resolve,300));
         fs.writeFileSync(path.join(out, 'desktop-designer.png'), (await win.webContents.capturePage()).toPNG());

@@ -10,6 +10,7 @@ if(!smoke.packaged||smoke.errors.length||!smoke.screenCheck?.cards)throw Error('
 if(smoke.nativeActionCalls!==0||smoke.directActionCheck?.backgroundCalls!==0||smoke.directActionCheck?.requests!==1||!smoke.directActionCheck?.radarRepeat?.offByDefault||smoke.directActionCheck?.radarRepeat?.requests!==1||!smoke.directActionCheck?.radarRepeat?.stoppedOnPageChange)throw Error('Direct-input and opt-in radar evidence missing');
 const installerLifecycle=JSON.parse(fs.readFileSync('validation/installer-lifecycle.json'));
 if(!installerLifecycle.installedEntryPointSmoke||!installerLifecycle.silentUninstall||!installerLifecycle.settingsPreserved)throw Error('Installer lifecycle evidence missing');
+if(!installerLifecycle.crossVersionUpgradeTested||installerLifecycle.upgradeFrom!=='0.17.0'||installerLifecycle.upgradeTo!==version||!installerLifecycle.baselineLaunch||!installerLifecycle.designsPreserved||!installerLifecycle.updaterUiSmoke||!installerLifecycle.offlineGuidesChecked)throw Error('Upgrade evidence missing');
 const packageInventory=JSON.parse(fs.readFileSync('validation/package-inventory.json'));
 if(!packageInventory.passed)throw Error('Package inventory failed');
 const firmware=fs.readdirSync('firmware-images').filter(f=>fs.existsSync('firmware-images/'+f+'/manifest.json')).map(profile=>({profile,...JSON.parse(fs.readFileSync('firmware-images/'+profile+'/manifest.json'))}));
@@ -21,4 +22,4 @@ const names=[`StarPanel-Bridge-Setup-${version}.exe`,'firmware-images.zip','buil
 fs.writeFileSync('dist/SHA256SUMS.txt',names.map(name=>createHash('sha256').update(fs.readFileSync('dist/'+name)).digest('hex')+'  '+name).join('\n')+'\n');
 console.log(`Recorded ${tests} tests, packaged smoke, ${firmware.length} firmware profiles and artifact checksums for ${commit}.`);
 
-if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`## StarPanel Bridge ${version}\n\n${credits}\n\nCommit: ${commit}\n\n${tests} tests passed; packaged and installed entry-point smoke passed; 17 firmware profiles compiled. Installer lifecycle and checksums are in the build artifact. Cross-version upgrade and physical hardware are not validated by CI.\n`);
+if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`## StarPanel Bridge ${version}\n\n${credits}\n\nCommit: ${commit}\n\n${tests} tests passed; packaged and installed entry-point smoke passed; 17 firmware profiles compiled. Installer lifecycle and checksums are in the build artifact. Upgrade from 0.17.0 preserved synthetic settings and panel designs. Physical hardware remains unverified.\n`);

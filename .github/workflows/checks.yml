@@ -54,7 +54,7 @@ jobs:
       - shell: pwsh
         run: ./scripts/smoke-desktop.ps1 -Executable 'dist/win-unpacked/StarPanel Bridge.exe'
       # Install only on the disposable runner; workstation checks use isolated app smoke.
-      - name: Install, launch, reinstall and uninstall on disposable runner
+      - name: Verify pinned 0.17.0, upgrade, launch, reinstall and uninstall on disposable runner
         shell: pwsh
         run: ./scripts/test-installer.ps1
       - name: Record build evidence
