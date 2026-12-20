@@ -1,6 +1,6 @@
 # Tablet cockpit interface
 
-**First flight** · Open Instruments, choose Ship or Foot, then Edit Layout. Arrange the cards and save a named layout. Configure local alerts for the readings you care about. Layouts and alerts stay in this browser at this address. Changing browser or bridge address can show a different set of preferences.
+**First flight** · Open Instruments, choose Ship or Foot, then Edit Layout. Arrange the cards and save a named layout. Configure local alerts for the readings you care about. Layouts and alerts stay in the browser profile for this bridge address (scheme, host and port). Changing devices, browsers, IP addresses or ports can show a different library. Return to the original profile and address to see your saved layouts.
 
 StarPanel 0.17 provides an adaptive tablet cockpit/personal interface in the installed Windows tray app. It combines live game information with two independently paged touch-control banks. The complete I/O lookup, raw telemetry and diagnostics remain in the desktop app. There are no developer/reference tabs in Tablet mode.
 
@@ -21,23 +21,23 @@ Restarting the app or rotating its tablet pairing key revokes sessions; re-pair 
 
 ## Instruments and cockpit in one connection
 
-Use **Cockpit** for paired native API controls and **Instruments** for a customizable instrument page. Choose card groups and one, two or three columns under **Customize instruments**. On develop, Ship and on-foot/EVA visibility, order and column counts are saved separately in this browser and follow reported state automatically. Existing shared column preferences migrate to both modes without losing choices. Only received readings appear; stale values clear. Changing pages, groups, columns or theme sends no game commands. The same pairing session is retained.
+Use **Cockpit** for paired native API controls and **Instruments** for a customizable instrument page. Choose card groups and one, two or three columns under **Customize instruments**. In 0.17.3, Ship and on-foot/EVA visibility, order and column counts are saved separately in this browser and follow reported state automatically. Existing shared column preferences migrate to both modes without losing choices. Only received readings appear; stale values clear. Changing pages, groups, columns or theme sends no game commands. The same pairing session is retained.
 
 Portrait and landscape layouts use touch targets of at least 44 pixels and visible keyboard focus. Manufacturer styling follows the ship unless manually selected. A spectator/display session remains read-only at the server even if it opens the cockpit URL; simulator controls are also disabled.
 
-On the development branch, **Customize instruments** also lists each card group in order. **Move up/down** works by touch or keyboard and returns the current mode to automatic packing; use **Edit Layout** to retain free positions. Focus stays with the moved group. Hidden groups retain their list order. **Reset Ship/Foot layout** restores that mode's order, visibility and automatic positions; column count, named copies and the other mode stay unchanged. Only populated groups render. These presentation changes send no API commands.
+In 0.17.3, **Customize instruments** also lists each card group in order. **Move up/down** works by touch or keyboard and returns the current mode to automatic packing; use **Edit Layout** to retain free positions. Focus stays with the moved group. Hidden groups retain their list order. **Reset Ship/Foot layout** restores that mode's order, visibility and automatic positions; column count, named copies and the other mode stay unchanged. Only populated groups render. These presentation changes send no API commands.
 
-Develop now includes an original [12-column module canvas and Edit Layout mode](DASHBOARD-LAYOUT.md) with pointer move/resize and keyboard alternatives, plus a separate [local logbook / replay page](LOGBOOK-REPLAY.md). Automatic per-ship association and arbitrary individual-widget editing remain future work. The preserved 0.17 installer/demo predates these development-branch features.
+StarPanel 0.17.3 includes an original [12-column module canvas and Edit Layout mode](DASHBOARD-LAYOUT.md) with pointer move/resize and keyboard alternatives, plus a separate [local logbook / replay page](LOGBOOK-REPLAY.md). Automatic per-ship association and arbitrary individual-widget editing remain future work. The original 0.17 walkthrough predates these features.
 
-## Named instrument layouts (development branch)
+## Named instrument layouts
 
-Under **Customize instruments → Saved Ship layouts** (or **Saved Foot / EVA layouts**), enter a name and choose **Save new layout**. A layout stores the current mode's group order, visibility, column count and free module positions/sizes. Up to twelve layouts total are saved locally in this browser; names must be unique within a mode and contain 1–40 characters. The same name may be used independently in Ship and Foot.
+Under **Customize instruments → Saved Ship layouts** (or **Saved Foot / EVA layouts**), enter a name and choose **Save new layout**. A layout stores the current mode's group order, visibility, pinned widget selection, column count and free module positions/sizes. Up to twelve layouts total are saved locally in this browser; names must be unique within a mode and contain 1–40 characters. The same name may be used independently in Ship and Foot.
 
 Choose a saved name, then **Apply selected**. Selection alone changes nothing. Applying affects only the current mode; other-mode preferences and saved profiles remain unchanged. Current presentation survives refresh, while the library retains reusable copies. Ship/Foot mode switching restores that mode's current presentation, not a guessed ship-specific profile. You may name a layout after a ship and apply it manually.
 
 After editing the current cards, choose **Update selected from current** to replace that saved copy explicitly. Changes are not automatically written into profiles. **Rename selected** changes only its name; **Delete selected** removes only the saved copy and leaves current instruments in place. **Reset Ship/Foot layout** resets current ordering and visibility but keeps named profiles and column count. Storage failures are shown without claiming the library was saved. Layouts are browser/address-local, not synchronized/exported to other tablets; names and preferences contain no captured telemetry or game actions. Native controls remain separate.
 
-## Local telemetry alerts (development branch)
+## Local telemetry alerts
 
 Open **Local alerts → configure thresholds** on either tablet page. No rules are enabled by default. Choose a reading, **At or below** / **At or above**, then a threshold and **Add alert**. Equality counts as an alert. Suggested starting thresholds are radar altitude 100 m, speed 300 m/s, hydrogen 20% and oxygen 20%; choose the comparison suitable for your use. These are examples, not ship safety limits. Up to eight rules are saved in this browser. Uncheck a rule to disable it; remove and re-add it to change its reading, comparison or threshold. Other tablets have their own rules.
 
@@ -108,7 +108,7 @@ Implementation: `src/tablet/cockpit.js` contains panel/feedback presentation rul
 
 ## Signal and station changes
 
-In the 0.17.3 development build, **LIVE** means the bridge has a fresh frame. **STALE** means the last frame is over two seconds old. **OFFLINE** means the game or bridge connection is lost. Controls clear on loss of freshness. A muted last-known summary may retain speed, altitude or heart rate from the same session. It cannot feed alerts or commands. Missing data stays unavailable. Simulator and replay are read-only.
+In 0.17.3, **LIVE** means the bridge has a fresh frame. **STALE** means the last frame is over two seconds old. **OFFLINE** means the game or bridge connection is lost. Controls clear on loss of freshness. A muted last-known summary may retain speed, altitude or heart rate from the same session. It cannot feed alerts or commands. Missing data stays unavailable. Simulator and replay are read-only.
 
 **Auto station** follows fresh pilot, crew, turret, on-foot and EVA context. Select a control bank to pin your choices for that mode, then enable Auto station to follow again. Switching presentation never sends game commands. Saved Ship and Foot instrument layouts remain separate.
 

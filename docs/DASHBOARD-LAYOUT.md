@@ -1,4 +1,4 @@
-# Cockpit instrument canvas (development branch)
+# Cockpit instrument canvas
 
 StarPanel's desktop telemetry screens and tablet **Instruments** share an original modular cockpit presentation: flight readings, fuel, power/shields/hull, weapons and personal vitals. It uses received fields only. The speed display leads the flight module, ratios use known maxima/scales, and missing subsystems do not become invented instruments. The SDK defines quantum fuel as a fraction. The tablet shows valid 0–1 readings as percentages.
 
@@ -21,7 +21,7 @@ Portrait viewing stacks modules in their saved reading order for legibility; Edi
 
 **Reset positions** restores automatic packing for the current mode and keeps visibility, column preference and named profiles. Choosing a column preset or using the older Move up/down list also returns that mode to automatic packing. **Reset Ship/Foot layout** restores the current order/visibility/positions; named copies and the other mode stay unchanged. Hidden/unavailable cards retain their stored geometry when other visible cards are edited; collisions are resolved when they return.
 
-Tablet [named layouts](TABLET-INTERFACE.md#named-instrument-layouts-development-branch) include geometry as well as order, visibility and columns. Applying/updating a named profile is explicit. Older profiles migrate with automatic positions. Desktop and tablet preferences use separate browser storage, and desktop preview origins can change on app restart; synchronization/export of dashboard layouts remains future work.
+Tablet [named layouts](TABLET-INTERFACE.md#named-instrument-layouts) include geometry as well as order, visibility and columns. Applying/updating a named profile is explicit. Older profiles migrate with automatic positions. Desktop and tablet preferences use separate browser storage, and desktop preview origins can change on app restart; synchronization/export of dashboard layouts remains future work.
 
 ## Evidence and remaining work
 
