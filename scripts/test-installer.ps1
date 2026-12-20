@@ -37,7 +37,8 @@ function Install-TestBuild([string]$installerPath,[string]$expectedVersion,[swit
  Write-InstallerState "installed-$expectedVersion"
  $entry=Join-Path $taskInstall 'StarPanel Bridge.exe'
  $actual=(Get-Item -LiteralPath $entry).VersionInfo.ProductVersion
- if($actual -ne $expectedVersion){throw "Expected installed product $expectedVersion, got $actual"}
+ # Windows PE metadata may add a fourth zero revision to the package version.
+ if($actual -notin @($expectedVersion,"$expectedVersion.0")){throw "Expected installed product $expectedVersion, got $actual"}
  if($Baseline){return}
  if(!(Test-Path -LiteralPath (Join-Path $taskInstall 'StarPanel Bridge.exe'))){throw 'Installed entry point missing'}
  foreach($taskPayload in @('StarPanel Bridge.exe','resources/app.asar')){if((Get-FileHash -LiteralPath (Join-Path $taskInstall $taskPayload)).Hash -ne (Get-FileHash -LiteralPath (Join-Path $taskRoot ('dist/win-unpacked/'+$taskPayload))).Hash){throw 'Installed payload differs from the packaged candidate'}}
