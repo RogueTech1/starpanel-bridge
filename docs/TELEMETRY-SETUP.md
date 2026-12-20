@@ -4,11 +4,13 @@ This is StarPanel's own reproducible setup reference, checked against [SC Teleme
 
 ## Current LIVE 5.0 Windows setup
 
-Open **Game connection → Game telemetry passphrase**, paste the value from Star Citizen's **Game Telemetry Passphrase** option, then choose **Save passphrase & reconnect**. The field clears after saving; the app only displays whether a value is saved. Use **Remove saved passphrase** for older game builds or to forget it.
+**Official CIG setup (checked 19 December 2026; SDK 5.0.4):** in Star Citizen open **Options → Comms, FOIP, VR & Head Tracking**. Set **Game Telemetry** to **Yes**; this starts the local service at `127.0.0.1:2942`. Set **Game Telemetry Actions** to **Yes** only if you deliberately want native game actions; it is off by default. Keep **Local Services Access** at **Local Only**. Copy the game's **Game Telemetry Passphrase** into StarPanel; regenerating it closes open streams, so save the replacement before reconnecting. CIG documents `authorization: Bearer <passphrase>` on every gRPC call and warns that external access exposes both passphrase and telemetry on the network. Source: [CIG Telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/).
+
+Open **Game connection → Game telemetry passphrase**, paste the value from Star Citizen's **Game Telemetry Passphrase** option, then choose **Save passphrase & reconnect**. The field clears after saving; the app only displays whether a value is saved. Use **Remove saved passphrase** to forget it.
 
 The desktop app encrypts the saved passphrase with Electron safeStorage (Windows DPAPI) in this Windows account's private application settings. It is not included in panel exports, board programming, snapshots, or example configurations. The game connection sends it as `authorization: Bearer <passphrase>` on the telemetry stream and both action RPCs. Authentication refusal displays a generic message. Keep the game API on loopback. An authenticated local test server verifies transport behavior; successful connection to a particular LIVE build still requires a runtime test.
 
-This release retains the existing LIVE 4.10.3 descriptor and its read-only action capability. Passphrase support enables authenticated readouts; it does not by itself claim the new LIVE 5.0 action schema has been validated.
+StarPanel's LIVE 5 profile sends this passphrase transport and discovers actions from the running service. A valid passphrase alone does not prove a particular LIVE build's schema, populated fields, action acceptance, physical panel, or local game connection.
 
 The dated PTU reports below preserve historical observations. Their statements about older StarPanel versions are not the current setup instructions.
 
@@ -33,7 +35,7 @@ The dated PTU reports below preserve historical observations. Their statements a
 
 LIVE 4.10.3 exposes the read stream, without the PTU action RPCs. StarPanel is API-only, so this build supports outputs without any emulated-input fallback. A console command entered after launch cannot retroactively change the process startup environment.
 
-## PTU 5.0: preserve these steps for supported builds
+## PTU / `user.cfg` alternative: preserve these steps for supported builds
 
 Close the game. Find the installation folder for the actual channel being played, for example `C:\Program Files\Roberts Space Industries\StarCitizen\PTU`. Back up an existing `user.cfg`, then edit it, preserving unrelated entries. If creating it in Notepad, use **All files** so it is not saved as `user.cfg.txt`.
 
@@ -101,11 +103,11 @@ To remove the saved Windows user setting after closing the game/launcher:
 
 Remove the telemetry lines from your backed-up `user.cfg` if no longer wanted, then restart the relevant processes. Raw telemetry may contain a player name, balance, location, contract identifiers or shard identifiers. Keep logs/recordings private and use [sanitized data workflows](DATA-REUSE.md) before sharing. No credentials or captured player values are needed for these setup steps.
 
-## PTU passphrase research - 12 December 2026
+## Historical PTU passphrase research - 12 December 2026
 
 Maintainer/source evidence, not verified runtime: [SC Telemetry Deck v0.5.0-beta.1](https://github.com/Sokren/sc-telemetry-deck/releases/tag/v0.5.0-beta.1) reports a new **Game Telemetry Passphrase** game option. Its beta client sends the configured value as gRPC metadata `authorization: Bearer <passphrase>`. The maintainer explicitly says authentication has not been tested against the game because the listener remains absent, including checked file version **5.0.204.47090** (11 December). CIG currently lists PTU build **13416434**; this is not a successful connection test for that build.
 
-StarPanel v0.10.0 does not yet send this passphrase metadata. Treat optional per-channel authentication as a future compatibility requirement to validate when the listener returns. A passphrase cannot repair a closed TCP port. Keep credentials out of examples, exports, logs and the public repository. LIVE 4.10.3 is reported to remain read-only without a passphrase. No software or game settings were changed by this research check.
+This paragraph records the v0.10.0 state, not the current StarPanel transport. A passphrase cannot repair a closed TCP port. Keep credentials out of examples, exports, logs and the public repository. No software or game settings were changed by this research check.
 
 ## Telemetry restoration report - 18 December 2026
 
@@ -113,7 +115,13 @@ StarPanel v0.10.0 does not yet send this passphrase metadata. Treat optional per
 
 **Maintainer runtime report:** [SC Telemetry Deck revision edf4454](https://github.com/Sokren/sc-telemetry-deck/tree/edf4454bb9cb55c6e42bf2cac51c859c4d43b2a4) reports the local API working again on **PTU 13461600 / 5.0.205.26720**, using the game passphrase. Its observed API table reports an unchanged schema and **191 actions**, up from the historical 112. This is upstream evidence, not a StarPanel local connection or hardware test. Some older paragraphs in that API guide still say no authentication; use the dated build row and current README's passphrase instructions for this build.
 
-StarPanel v0.10.0 still needs passphrase support and a reviewed action snapshot before claiming compatibility. Retrieve the passphrase from the game's options and keep it private. Do not assume the PTU changelist is the LIVE changelist or that all 191 listed actions succeed in every context. Production schema and firmware were not changed by this monitoring update.
+Current StarPanel supports the LIVE 5 profile, passphrase transport, and runtime action discovery. This does not turn the maintainer's PTU observation into a local LIVE, hardware, or action-acceptance test. Retrieve the passphrase from the game's options and keep it private. Do not assume the PTU changelist is the LIVE changelist or that all 191 listed actions succeed in every context. Production schema and firmware were not changed by this monitoring update.
+
+## Official SDK update - 19 December 2026
+
+CIG now publishes the [Telemetry API guide](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/), [generated API reference](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/), SDK downloads, and [StarDeck](https://developers.robertsspaceindustries.com/resources/streamdeck/), its open-source Stream Deck reference implementation. The documentation package identifies itself as SDK **5.0.4** for game release 5.0.0. CIG documents `TelemetryStream`, `ListTriggerableActions`, and `TriggerGameAction`, default 20 Hz streaming, and context-dependent frame sections; it does not validate this PC's game listener, ship fields, hardware, or actions.
+
+CIG instructs applications to initiate an action from an actual player button press, **not in a loop or on a timer**, because actions are heavily rate-limited. StarPanel keeps all native actions explicit except the already-disclosed Radar Pulse Repeat exception: it remains opt-in, off by default, tab-local/foreground, guarded and stopped on page exit; it is not described as CIG-approved. Never enable it for simulator, replay, or spectator paths, which cannot send game actions.
 
 ## Tablet interface
 
