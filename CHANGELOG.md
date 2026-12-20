@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.4 — development
+
+Track, cancel and retry stable downloads in Help & about. Recheck staged installers before a manual Explorer handoff. No automatic installation or restart.
+
 ## 0.17.3 — development
 
 Identify stale and offline readings without activating controls. Follow only fresh station changes and respect pinned panels. Pause game stream reconnection on authentication rejection so a user can correct the passphrase.

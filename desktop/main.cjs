@@ -134,7 +134,7 @@ app.whenReady().then(async () => {
   win.on('close', event => {if (!quitting) {event.preventDefault(); win.hide();}});
   win.setMenuBarVisibility(false);
   win.webContents.on('will-navigate', event => event.preventDefault());
-  require('./update-ipc.cjs')({app,ipcMain,win,shell,smoke});
+  require('./update-ipc.cjs')({app,ipcMain,win,shell,smoke,blocked:()=>flashing});
   win.loadFile(path.join(__dirname, 'index.html'));
   ipcMain.handle('snapshot', () => ({...bridge.status(), raw: bridge.panel.frame, logs,apiEndpoint:localEndpoint(settings.telemetryPort??2942),
     gameProfile:settings.gameProfile??'5.0',tablet:{...tablet?.status(),enabled:settings.tabletEnabled===true},observation:bridge.observation(),gamePassphraseSaved:Boolean(gamePassphrase),flash:flashState,
@@ -332,6 +332,16 @@ app.whenReady().then(async () => {
           await check.onclick();
           if(!document.getElementById('updateStatus').textContent.startsWith('Up to date')||
              !document.getElementById('saveUpdate').hidden)throw Error('Update smoke failed');
+          await check.onclick();
+          const download=document.getElementById('saveUpdate'),cancel=document.getElementById('cancelUpdate');
+          if(download.hidden||document.getElementById('updateBody').textContent!=='Offline fixture')throw Error('Update offer missing');
+          const active=download.onclick();
+          if(cancel.hidden||document.getElementById('updateProgress').hidden)throw Error('Missing progress');
+          await cancel.onclick();await active;
+          if(download.textContent!=='Retry download')throw Error('Cancel failed');
+          await download.onclick();
+          if(document.getElementById('revealUpdate').hidden||!document.getElementById('updateStatus').textContent.startsWith('Ready'))throw Error('Update retry failed');
+          if((await window.bridge.update('install')).error===undefined)throw Error('Unexpected installation route');
           document.querySelector('[data-tab="home"]').click();
           await window.bridge.mode(true);
           await new Promise(resolve => setTimeout(resolve, 700));

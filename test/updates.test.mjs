@@ -56,7 +56,23 @@ test('unsigned download only reveals file, install IPC denied even with valid di
   assert.equal((await invoke(event,'check')).version,'1.10.0');
   assert.equal(revealed,undefined);
   assert.equal((await invoke(event,'download')).saved,true);
+  assert.equal(revealed,undefined);
+  assert.equal((await invoke(event,'reveal')).revealed,true);
   assert.equal(await fs.readFile(revealed,'utf8'),bytes);
   if(process.platform==='win32')assert.match(await fs.readFile(revealed+':Zone.Identifier','utf8'),/ZoneId=3/);
   assert.ok((await invoke(event,'install')).error);
+  await fs.writeFile(revealed,bytes.toUpperCase());
+  assert.equal((await invoke(event,'reveal')).invalid,true);
+});
+test('truncation and cancel clean partial staging, retry reports progress',async t=>{
+  const folder=await temp(t),candidate=await updates.check('1.0.0',feed(release()));
+  await assert.rejects(updates.download(candidate,folder,async()=>new Response('short')),/checksum/);
+  const controller=new AbortController();
+  const transport=async()=>new Response(bytes);
+  await assert.rejects(updates.download(candidate,folder,transport,controller.signal,()=>controller.abort()),{name:'AbortError'});
+  assert.deepEqual(await fs.readdir(folder),[]);
+  const progress=[];
+  const file=await updates.download(candidate,folder,transport,undefined,n=>progress.push(n));
+  assert.equal(progress.at(-1),bytes.length);
+  await updates.verifyFile(file,candidate);
 });

@@ -49,7 +49,7 @@ async function check(current,transport=fetch,signal=AbortSignal.timeout(15000)){
   return {version:best,name,url,size:asset.size,digest:asset.digest,notes:typeof release.body==='string'?release.body.slice(0,12000):''};
 }
 // No execution path. A repository digest proves integrity, never publisher identity.
-async function download(candidate,folder,transport=fetch,signal=AbortSignal.timeout(180000)){
+async function download(candidate,folder,transport=fetch,signal=AbortSignal.timeout(180000),progress=()=>{}){
   const response=await request(candidate.url,signal,transport,true);
   const dir=await fs.mkdtemp(path.join(folder,'StarPanel-'));
   const partial=path.join(dir,'installer.part'),dest=path.join(dir,candidate.name);
@@ -59,15 +59,18 @@ async function download(candidate,folder,transport=fetch,signal=AbortSignal.time
     let bytes=0;
     try{
       for await(const chunk of response.body){
+        signal.throwIfAborted();
         bytes+=chunk.length;
         if(bytes>candidate.size)throw Error('Installer size mismatch. Retry the check.');
         hash.update(chunk);
         await file.writeFile(chunk);
+        progress(bytes);
       }
     }finally{await file.close();}
     if(bytes!==candidate.size||'sha256:'+hash.digest('hex')!==candidate.digest)throw Error('Installer checksum mismatch. Retry the check.');
     // Preserve Windows Internet-zone protections even though fetch is outside the browser.
     if(process.platform==='win32')await fs.writeFile(partial+':Zone.Identifier','[ZoneTransfer]\r\nZoneId=3\r\nHostUrl='+candidate.url+'\r\n');
+    signal.throwIfAborted();
     await fs.rename(partial,dest);
     return dest;
   }catch(error){
@@ -76,4 +79,12 @@ async function download(candidate,folder,transport=fetch,signal=AbortSignal.time
     throw error;
   }
 }
-module.exports={check,download};
+async function verifyFile(file,candidate){
+  const stat=await fs.lstat(file);
+  if(!stat.isFile()||stat.size!==candidate.size)throw Error('Installer changed');
+  const hash=createHash('sha256');
+  for await(const chunk of require('node:fs').createReadStream(file))hash.update(chunk);
+  if('sha256:'+hash.digest('hex')!==candidate.digest)throw Error('Installer changed');
+  if(process.platform==='win32'&&!/^ZoneId=3$/m.test(await fs.readFile(file+':Zone.Identifier','utf8')))throw Error('Internet zone missing');
+}
+module.exports={check,download,verifyFile};

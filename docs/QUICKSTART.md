@@ -10,7 +10,7 @@ The installer bundles firmware and programming tools. Obtain it from [official p
 
 Starting with 0.17.1, open **Help & about → Check for updates**. The desktop also checks public GitHub Releases shortly after launch and every six hours while running. No GitHub login is required. Earlier versions need a manual download from [Releases](https://github.com/RogueTech1/starpanel-bridge/releases).
 
-Review the notes, then choose **Download unsigned installer**. The app checks the exact release asset, size and SHA-256 and reveals it in a new folder under Downloads. If verification fails, retry later. Do not run a partial download. The checksum cannot verify publisher identity. Keep Windows security protections enabled.
+Review the notes, then choose **Download unsigned installer**. In 0.17.4, watch the progress bar or choose **Cancel** and retry. StarPanel stages the file under its per-user data folder in updates. **Ready** means its size and SHA-256 match GitHub. Choose **Show installer in folder** to recheck it and open Explorer. Earlier versions save to Downloads. If verification fails, retry later. Do not run a partial download. The checksum cannot verify publisher identity. Keep Windows security protections enabled.
 
 Save panel edits, finish any firmware upload, back up your designs and quit StarPanel from the tray before manually running Setup. The updater never runs the file, restarts the app or changes your settings. Windows CI checks upgrades from 0.17.0 at the default per-user location using synthetic profile files.
 

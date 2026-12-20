@@ -13,7 +13,7 @@ Do not post app-data folders, raw configure packets, pairing keys, router passwo
 
 The update client uses only stable public releases from RogueTech1/starpanel-bridge. Release notes are plain text. The renderer cannot supply a URL or destination. Download redirects are restricted to GitHub's HTTPS release asset host. The Windows download retains its Internet zone marker.
 
-Automatic installation is disabled for all files. Enabling it requires a production Authenticode signing identity, signed installer and release metadata, a trusted publisher identity pinned in the shipping client, and a maintained updater that verifies the Windows trust chain and publisher before execution. Test signed upgrades, wrong publishers, expired or revoked credentials, tampering and settings recovery on disposable runners first. A matching SHA-256 alone is insufficient.
+The 0.17.4 desktop keeps a verified download in a unique per-user staging folder. Only an explicit request reveals it in Explorer. No installer is launched and no restart is requested. The Ready state lasts for this app session. Automatic installation is disabled for all files. Enabling it requires a production Authenticode signing identity, signed installer and release metadata, a trusted publisher identity pinned in the shipping client, and a maintained updater that verifies the Windows trust chain and publisher before execution. Test signed upgrades, wrong publishers, expired or revoked credentials, tampering and settings recovery on disposable runners first. A matching SHA-256 alone is insufficient.
 
 ## Local displays and incident response
 

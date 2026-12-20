@@ -37,3 +37,7 @@ body{background:#091016;color:#e0eaf0}.sidebar{background:#0d1821;border-color:#
 #guidedLegend td,#guidedLegend th { text-align:left; padding:8px; border-bottom:1px solid #275061; overflow-wrap:anywhere }
 #guidedLegend th,#guidedLegend p { color:#89ebdf }
 #guidedLegend button { min-height:44px; white-space:nowrap }
+#updateProgress {width:100%;height:10px;accent-color:#7bffbe}
+#updateVersion {font-variant-numeric:tabular-nums;font-weight:600}
+#revealUpdate {background:#7bffbe;color:#071825}
+#updateBody {max-height:14rem}
