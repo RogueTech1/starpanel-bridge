@@ -24,3 +24,12 @@ body[data-tablet-page] header .connection {display:none}
 .instrument-strip .deck-reading {container-type:inline-size}
 .instrument-strip .reading-value {font-size:clamp(19px,20cqw,34px)}
 #signalStrip span:nth-child(2) {color:#b3d8eb}
+.widget-picker {display:flex;flex-wrap:wrap;gap:12px;border:1px solid #44515b}
+.widget-picker label {display:flex;align-items:center;min-height:44px;gap:8px}
+.pinned-widgets:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;margin-block:12px}
+.pinned-widgets article {background:#191f23;border:1px solid #424d52;border-top:2px solid #7bffbe;padding:14px}
+.pinned-widgets small {text-transform:uppercase;color:#c2d4d2;letter-spacing:.1em}
+.pinned-widgets strong {display:block;font-size:23px;color:#f1fff9;font-variant-numeric:tabular-nums}
+.pinned-widgets progress {width:100%;accent-color:#7bffbe}
+#signalStrip strong {color:#7bffbe}
+#signalStrip[data-fresh=false] strong {color:#ffd187}

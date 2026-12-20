@@ -23,3 +23,25 @@ test('named layouts support explicit update/rename, reject duplicate names per m
  for(let i=library.length;i<12;i++)library=saveLayout(library,{id:'layout-'+i,name:'View '+i,domain:'ship'},prefs);
  assert.throws(()=>saveLayout(library,{id:'overflow',name:'More',domain:'ship'},prefs),/Twelve/);
 });
+import {widgetReading,widgets} from '../src/tablet/tablet-layout.js';
+test('named profiles retain only known widget IDs for the active domain',()=>{
+  const prefs=instrumentPreferences({widgets:{ship:['gear','shield','gear','heart','bad'],foot:['oxygen']}});
+  const [profile]=saveLayout([],{domain:'ship',name:'Landing',id:'one'},prefs);
+  const copy=applyLayout(instrumentPreferences(),profile,'ship');
+  assert.deepEqual(copy.widgets,{ship:['shield','gear'],foot:[]});
+  assert.deepEqual(instrumentPreferences().widgets,{ship:[],foot:[]});
+});
+test('pinned readings keep zero distinct from missing, stale and invalid data',()=>{
+  for(const spec of widgets){
+    const sample={fields:[{path:spec.path,value:0},{path:spec.max,value:100}]};
+    assert.equal(widgetReading(spec,{fields:[]}).text,'Unavailable');
+    assert.equal(widgetReading(spec,{...sample,stale:true}).text,'Unavailable');
+    if(spec.type==='annunciator')sample.fields[0].value='VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED';
+    assert.notEqual(widgetReading(spec,sample).text,'Unavailable');
+    if(spec.type==='gauge'){
+      assert.equal(widgetReading(spec,sample).fraction,0);
+      sample.fields[0].value=101;
+      assert.equal(widgetReading(spec,sample).text,'Unavailable');
+    }
+  }
+});

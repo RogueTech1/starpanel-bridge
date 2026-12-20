@@ -9,6 +9,17 @@ function pause(){playing=false;$('playReplay').textContent='Play';}
 function load(next,label){pause();rows=next;source=label;position=0;$('replayError').textContent='';$('replaySeek').max=String(rows.at(-1).offset_ms);for(const id of ['playReplay','restartReplay','replaySeek','saveReplay','exportReplay'])$(id).disabled=false;render();$('replaySource').tabIndex=-1;$('replaySource').focus();$('replaySource').scrollIntoView({block:'start'});}
 function render(){if(!rows.length)return;const view=replayAt(rows,position),duration=rows.at(-1).offset_ms;
  $('replaySource').textContent=source+' · READ-ONLY REPLAY';const status=view.stale?'Replay signal gap · readings unavailable.':'Recorded readings · not live game state.';if($('replayStatus').textContent!==status)$('replayStatus').textContent=status;$('replaySeek').value=String(Math.round(position));$('replayTime').textContent=`${(position/1000).toFixed(2)} / ${(duration/1000).toFixed(2)} seconds`;
+ // Source rows have already passed the recording allowlist. Never carry an event into a live view.
+ const card=$('lastEvent');
+ let index=view.index;
+ while(index>=0&&!rows[index].frame)index--;
+ card.hidden=index<0;
+ if(index>=0){
+   const row=rows[index],recorded=replayAt(rows,row.offset_ms);
+   const summary=recorded.fields.filter(f=>f.value!==null).slice(0,3).map(f=>
+     (labels[f.path.split('.').at(-1)]||f.path.split('.').at(-1))+' · '+String(f.value).replace('VEHICLE_COMPONENT_DEPLOYMENT_STATE_',''));
+   card.replaceChildren(make('small','LAST RECORDED FRAME · REPLAY ONLY · '+(row.offset_ms/1000).toFixed(2)+' s'),make('p',summary.join(' / ')||'Readings unavailable'));
+ }
  const readings=$('replayReadings');readings.replaceChildren();for(const field of view.fields.filter(f=>f.value!==null)){const card=make('article'),label=labels[field.path.split('.').at(-1)]||field.path.replace('vehicle.state.flight.','').replace('actor.vitals.','').replaceAll('_',' ');card.append(make('small',label),make('strong',String(field.value).replace('VEHICLE_COMPONENT_DEPLOYMENT_STATE_','')));readings.append(card);}if(!readings.childElementCount)readings.append(make('p','No allowlisted readings at this position.'));
  const events=$('replayEvents');events.replaceChildren();const start=Math.max(0,view.index-4),slice=rows.slice(start,start+10);for(const [i,row]of slice.entries()){const item=make('li'),button=make('button',`${(row.offset_ms/1000).toFixed(2)} s · ${row.disconnect?'Disconnect':row.frame?'Frame':'Freshness checkpoint'}`);button.type='button';if(start+i===view.index)button.setAttribute('aria-current','step');button.onclick=()=>{pause();position=row.offset_ms;render();};item.append(button);events.append(item);}
 }

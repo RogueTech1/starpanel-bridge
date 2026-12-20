@@ -1,5 +1,5 @@
 import {SCREEN_GROUPS,screenGroups,instrumentFields} from './display-model.js';
-import {instrumentPreferences,moveInstrument} from './tablet-layout.js';
+import {instrumentPreferences,moveInstrument,widgets,widgetReading} from './tablet-layout.js';
 import {mountAlerts} from './alert-ui.js';
 import {mountLayoutLibrary} from './layout-library-ui.js';
 import {createGridEditor} from './grid-ui.js';
@@ -40,10 +40,38 @@ const instrumentFull=el('button','Fullscreen');instrumentFull.type='button';inst
 const instrumentSource=el('span',undefined,'instrument-source');instrumentToolbar.append(instrumentSource);document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('dashboard-fullscreen',!!document.fullscreenElement);instrumentFull.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';});
 const gridEditor=createGridEditor({root:$('flight'),toolbar:instrumentToolbar,getSaved:()=>instrumentSettings.grid[instrumentMode()],getColumns:()=>instrumentSettings.modeColumns[instrumentMode()],onSave:layout=>{instrumentSettings.grid[instrumentMode()]={...instrumentSettings.grid[instrumentMode()],...layout};saveInstruments();},onReset:()=>{instrumentSettings.grid[instrumentMode()]={};saveInstruments();instrumentSignature='';render();}});
 function saveInstruments(){localStorage.setItem('spTabletInstruments',JSON.stringify(instrumentSettings));}
+const pinned=el('section',undefined,'pinned-widgets');
+pinned.setAttribute('aria-label','Pinned instruments');
+$('flight').before(pinned);
+function drawWidgets(domain){
+ const cards=[];
+ for(const spec of widgets.filter(w=>instrumentSettings.widgets[domain].includes(w.id))){
+   const reading=widgetReading(spec,state),card=el('article');
+   card.dataset.widget=spec.id;
+   card.append(el('small',spec.label),el('strong',reading.text));
+   if(reading.fraction!==undefined){
+     const meter=el('progress');meter.max=1;meter.value=reading.fraction;meter.setAttribute('aria-label',spec.label);card.append(meter);
+   }
+   cards.push(card);
+ }
+ pinned.replaceChildren(...cards);
+ pinned.hidden=!cards.length;
+}
 function instrumentOptions(){
  const domain=instrumentMode();if(domain===instrumentDomain)return;instrumentDomain=domain;$('instrumentColumns').value=instrumentSettings.modeColumns[domain];
  const root=$('instrumentChecks');root.replaceChildren();
  const heading=el('p',`${domain==='ship'?'Ship':'Foot / EVA'} layout · show cards here or use Edit Layout above. Move up/down restores automatic packing.`);root.append(heading);
+ const picker=el('fieldset',undefined,'widget-picker');picker.append(el('legend','Pin individual instruments'));
+ for(const spec of widgets.filter(w=>w.domain===domain)){
+   const label=el('label',spec.label),box=el('input');
+   box.type='checkbox';box.dataset.pinWidget=spec.id;box.checked=instrumentSettings.widgets[domain].includes(spec.id);
+   box.onchange=()=>{
+     instrumentSettings.widgets[domain]=Array.from(picker.querySelectorAll('input:checked'),node=>node.dataset.pinWidget);
+     saveInstruments();drawWidgets(domain);
+   };
+   label.prepend(box);picker.append(label);
+ }
+ root.append(picker);
  mountLayoutLibrary(root,domain,()=>instrumentSettings,next=>{instrumentSettings=next;saveInstruments();instrumentDomain='';instrumentSignature='';render();});
  const list=el('ol');list.className='instrument-order';root.append(list);
  for(const [index,id] of instrumentSettings.order[domain].entries()){
@@ -63,7 +91,7 @@ function instrumentOptions(){
   }list.append(row);
  }
  const reset=el('button',`Reset ${domain==='ship'?'Ship':'Foot'} layout`);reset.type='button';reset.id='resetInstrumentLayout';
- reset.onclick=()=>{const defaults=instrumentPreferences();instrumentSettings.order[domain]=defaults.order[domain];instrumentSettings.hidden[domain]=defaults.hidden[domain];instrumentSettings.grid[domain]={};saveInstruments();instrumentDomain='';instrumentSignature='';render();$('resetInstrumentLayout').focus();$('commandToast').textContent='Current layout reset. Other mode unchanged.';};root.append(reset);
+ reset.onclick=()=>{const defaults=instrumentPreferences();instrumentSettings.widgets[domain]=[];instrumentSettings.order[domain]=defaults.order[domain];instrumentSettings.hidden[domain]=defaults.hidden[domain];instrumentSettings.grid[domain]={};saveInstruments();instrumentDomain='';instrumentSignature='';render();$('resetInstrumentLayout').focus();$('commandToast').textContent='Current layout reset. Other mode unchanged.';};root.append(reset);
 }
 function renderInstruments(){
  instrumentOptions();const domain=instrumentMode(),groups=screenGroups(state,domain,instrumentSettings.hidden[domain]).sort((a,b)=>instrumentSettings.order[domain].indexOf(a.id)-instrumentSettings.order[domain].indexOf(b.id));
@@ -81,7 +109,7 @@ function populateReadouts(target,fields,limit=8){for(const f of fields.slice(0,l
 let quickSignature='';
 function renderQuickActions(){const foot=['on-foot','eva'].includes(state.context),quickNames=foot?['mobiglas','pc_pit_inventory','toggle_flashlight','toggleEquipHelmet']:['v_atc_request','v_starmap','v_toggle_all_doors','v_light_amplification_toggle','v_invoke_ping'],actions=state.actions.filter(a=>quickNames.includes(a.name)),refuelShip=!foot&&/MISC_(Starlite|Starfarer)/i.test(state.ship||'')&&state.actions.some(a=>a.name==='v_set_refuel_mode'),signature=actions.map(a=>a.name).join('|')+'|'+refuelShip+'|'+foot;if(signature===quickSignature)return;quickSignature=signature;$('quickActions').replaceChildren(...actions.map(a=>{const button=cockpitButton(a);button.className='cockpit-control quick-control';return button;}));if(refuelShip){const open=el('button',undefined,'cockpit-control quick-control');open.title='Open the refueling panel without sending a game command';open.append(icon('fuel'),el('strong','REFUEL PANEL','control-label'));open.onclick=()=>{bankIds[0]='refuel';bankPages[0]=0;cockpitAutomatic=false;saveCockpit();cockpitSignature='';renderStation();};$('quickActions').append(open);}}
 function selfStatus(){const fields=state.fields.filter(f=>f.value!==null&&/^(vehicle\.state\.(health|shields\.level|flight\.instruments\.hydrogen_fuel)|actor\.vitals\.oxygen\.current)$/.test(f.path));if(!fields.length)return null;const frame=el('div',undefined,'self-status-mfd');const drawing=el('div',undefined,'ship-schematic');const svg=icon('flight');svg.querySelector('path').setAttribute('d','M12 1L8 8 3 12 1 19 8 17 10 23 12 21 14 23 16 17 23 19 21 12 16 8 12 1M12 1v20M8 8l2 9h4l2-9M3 12l7 5M21 12l-7 5M3 19l5-6M21 19l-5-6');drawing.append(svg,el('small','SHIP SCHEMATIC'));frame.append(drawing);const readings=el('div',undefined,'mfd-status-readings');populateReadouts(readings,fields,4);frame.append(readings);return frame;}
-function renderStation(){followDisplayDomain();$('quickActions').classList.toggle('hidden',tabletPage==='instruments');if(tabletPage==='instruments'){renderInstruments();return;}$('flight').dataset.page='cockpit';$('flight').classList.remove('instrument-canvas','editing-layout');renderQuickActions();
+function renderStation(){followDisplayDomain();if(tabletPage==='instruments')drawWidgets(instrumentMode());else pinned.hidden=true;$('quickActions').classList.toggle('hidden',tabletPage==='instruments');if(tabletPage==='instruments'){renderInstruments();return;}$('flight').dataset.page='cockpit';$('flight').classList.remove('instrument-canvas','editing-layout');renderQuickActions();
  const panels=availablePanels(state.context==='unknown'&&displayDomain==='foot'?{...state,context:'on-foot'}:state);
  const change=stationChange(state,cockpitAutomatic,cockpitMode);if(change){bankIds=change.banks;bankPages=[0,0];cockpitMode=change.mode;}
  const metrics=fieldsMatching(['on-foot','eva'].includes(state.context)?/^actor\.vitals\.(health|oxygen|hunger|thirst)\.current$|^actor\.vitals\.heart_rate$|^actor\.environment\.(external_temperature|breathable_atmosphere)$/:/^vehicle\.state\.flight\.instruments\.(speed|altitude|radar_altitude|hydrogen_fuel|quantum_fuel)$|^vehicle\.state\.(health|shields\.level)$|^actor\.vitals\.oxygen\.current$/);
@@ -101,7 +129,12 @@ function renderStation(){followDisplayDomain();$('quickActions').classList.toggl
  const notice=el('p','','cockpit-guard');notice.id='cockpitGuard';root.append(notice);
  }
  for(const node of root.querySelectorAll('[data-readout]')){const f=state.fields.find(f=>f.path===node.dataset.readout);const fraction=f?gaugeFraction(f,state.fields):null;const text=f?.path.endsWith('.hierarchy')?locationText(f.value):f?.path.endsWith('objectives_completed')?clean(f.value)+' / '+clean(value('actor.state.tracked_contract.details.objectives_total')):fraction!==null?Math.round(fraction*100)+'%':clean(f?.value);node.querySelector('.reading-value').textContent=text+(fraction===null&&f?.unit?' '+f.unit:'');node.title=f?f.label+': '+clean(f.value)+(f.unit?' '+f.unit:''):'';const meter=node.querySelector('progress');if(meter)meter.value=gaugeFraction(f,state.fields)??0;}
- for(const button of document.querySelectorAll('[data-action]')){const action=state.actions.find(a=>a.name===button.dataset.action);if(!action){button.disabled=true;continue;}const presentation=controlPresentation(action,state.fields);button.querySelector('.control-label').textContent=({v_transform_cycle:'Transform',v_toggle_docking_request:'Docking',v_atc_request:'ATC request',v_light_amplification_toggle:'Night vision',v_power_toggle:'PWR',v_power_toggle_weapons:'WPN',v_power_toggle_thrusters:'THR',v_power_toggle_shields:'SHLD'})[action.name]||presentation.label;button.querySelector('.control-feedback').textContent=presentation.feedback?'STATE · '+clean(presentation.feedback.value):action.hazardous?'CONFIRM TO SEND':action.holdable?'HOLD SUPPORTED':'API COMMAND';button.classList.toggle('is-active',presentation.active);button.setAttribute('aria-label',presentation.label+' · '+button.querySelector('.control-feedback').textContent);button.disabled=state.stale||!state.armed||state.demo||state.readOnly||pending;}
+ for(const button of document.querySelectorAll('[data-action]')){const action=state.actions.find(a=>a.name===button.dataset.action);if(!action){button.disabled=true;continue;}const presentation=controlPresentation(action,state.fields);button.querySelector('.control-label').textContent=({v_transform_cycle:'Transform',v_toggle_docking_request:'Docking',v_atc_request:'ATC request',v_light_amplification_toggle:'Night vision',v_power_toggle:'PWR',v_power_toggle_weapons:'WPN',v_power_toggle_thrusters:'THR',v_power_toggle_shields:'SHLD'})[action.name]||presentation.label;button.querySelector('.control-feedback').textContent=presentation.feedback?'STATE · '+clean(presentation.feedback.value):action.hazardous?'CONFIRM TO SEND':action.holdable?'HOLD SUPPORTED':'API COMMAND';button.classList.toggle('is-active',presentation.active);button.setAttribute('aria-label',presentation.label+' · '+button.querySelector('.control-feedback').textContent);const reason=state.stale?'Signal lost':state.demo?'Simulator':state.readOnly?'View only':!state.armed?'Controls paused':pending?'Sending':'';
+ button.disabled=!!reason;
+ if(reason){
+   button.querySelector('.control-feedback').textContent=reason;
+   button.setAttribute('aria-label',presentation.label+' · '+reason);
+ }}
  $('cockpitGuard').textContent=state.readOnly?'READ-ONLY DISPLAY · Layout controls only.':state.stale?'SIGNAL LOST · Values unavailable. Controls paused.':state.demo?'SIMULATOR · Preview data. Tablet controls disabled.':!state.armed?'CONTROLS PAUSED · Check desktop Live controls and game API support.':'API CONTROLS READY · Indicators follow game telemetry.';
 }
 

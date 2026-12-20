@@ -18,6 +18,7 @@ export function instrumentPreferences(saved) {
   return {
     columns: ['1', '2', '3'].includes(source.columns) ? source.columns : defaults.columns,
     modeColumns: Object.fromEntries(['ship','foot'].map(domain=>[domain,['1','2','3'].includes(source.modeColumns?.[domain])?source.modeColumns[domain]:['1','2','3'].includes(source.columns)?source.columns:defaults.columns])),
+    widgets: Object.fromEntries(['ship','foot'].map(domain=>[domain,widgetKeys(domain,source.widgets?.[domain])])),
     grid: Object.fromEntries(['ship','foot'].map(domain=>[domain,cleanGrid(source.grid?.[domain],instrumentOrder(domain))])),
     hidden: Object.fromEntries(['ship', 'foot'].map(domain => [domain,
       Array.isArray(source.hidden?.[domain])
@@ -33,4 +34,30 @@ export function moveInstrument(settings, domain, id, direction) {
   const order = next.order[domain], from = order.indexOf(id), to = from + direction;
   if (from >= 0 && to >= 0 && to < order.length) {[order[from], order[to]] = [order[to], order[from]];next.grid[domain]={};}
   return next;
+}
+
+// Persist only allowlisted widget keys, never values, user-provided paths or commands.
+export const widgets=[
+  {id:'shield',domain:'ship',label:'Shield level',path:'vehicle.state.shields.level',type:'gauge'},
+  {id:'gear',domain:'ship',label:'Landing gear',path:'vehicle.state.flight.state.gear',type:'annunciator'},
+  {id:'radar',domain:'ship',label:'Radar altitude',path:'vehicle.state.flight.instruments.radar_altitude',unit:'m'},
+  {id:'heart',domain:'foot',label:'Heart rate',path:'actor.vitals.heart_rate',unit:'bpm'},
+  {id:'oxygen',domain:'foot',label:'Oxygen',path:'actor.vitals.oxygen.current',max:'actor.vitals.oxygen.max',type:'gauge'}
+];
+export function widgetKeys(domain,ids){
+  return widgets.filter(w=>w.domain===domain&&Array.isArray(ids)&&ids.includes(w.id)).map(w=>w.id);
+}
+export function widgetReading(spec,snapshot){
+  const get=path=>snapshot.fields.find(f=>f.path===path)?.value;
+  const raw=get(spec.path),missing={text:'Unavailable'};
+  if(snapshot.stale)return missing;
+  if(spec.type==='annunciator'){
+    const state=String(raw).replace(/^VEHICLE_COMPONENT_DEPLOYMENT_STATE_/,'');
+    return ['DEPLOYED','RETRACTED','DEPLOYING','RETRACTING'].includes(state)?{text:state}:missing;
+  }
+  if(!Number.isFinite(raw)||Math.abs(raw)>=3.402823e38)return missing;
+  if(spec.type!=='gauge')return {text:Math.round(raw)+' '+spec.unit};
+  const max=spec.max?get(spec.max):1;
+  if(!Number.isFinite(max)||max<=0||raw<0||raw>max)return missing;
+  return {text:Math.round(raw/max*100)+'%',fraction:raw/max};
 }

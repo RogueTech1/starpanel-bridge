@@ -117,3 +117,7 @@ The status and station patterns were independently implemented with reference to
 ### Gear request feedback
 
 When a supported manual gear action has a known starting position and ship, the tablet waits up to ten seconds for a later fresh sample showing the target position. An observed change describes telemetry, not proof of causation. The request is never retried. A missing transition shows **No change observed**. A stale signal or changed ship ends observation. Without usable feedback, only the API response is available.
+
+**Pinned widgets** · In Instruments, open Customize and select a shield gauge, gear indicator or radar altitude. Foot has oxygen and heart rate. Save a named layout to retain the selection. The widget list stores only built-in IDs. A missing or invalid value reads Unavailable.
+
+**Replay** · The last recorded frame card uses only sanitized local timeline data. It remains visibly historical during gaps and never represents a current reading or enables controls.
