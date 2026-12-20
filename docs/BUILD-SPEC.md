@@ -31,3 +31,14 @@ Start in Simulator. Select telemetry manually in the game settings and follow [c
 ## Evidence boundary
 
 CI uses synthetic fixtures, a mock action transport and disposable Windows installation. Real acceptance requires a consenting operator to record channel/build, role, device model, orientation, reported signals and result for each deliberate input. Do not commit player details, passphrases, raw captures or pairing credentials. No live acceptance is implied by CI.
+
+## Showcase inspiration and acceptance
+
+The [Hadron Coalition showcase](https://www.youtube.com/watch?v=O3AiUxPQwpQ) is a feature reference. The supplied transcript notes point to SC Telemetry Deck for glanceable controls, Citizen Telemetry for configurable instruments, Mobi Cockpit and AuxHUD for last readings and replay, and VerseMFD for modular widgets and station views. StarPanel keeps original graphics and a distinct physical-panel workflow. No third-party artwork or game files are required.
+
+1. Follow fresh pilot, crew, turret and personal views. Respect a pinned bank. Explain disabled controls in text. No command can follow a presentation change.
+2. Select bounded gauges, numeric readings and annunciators above grouped instruments. Save and reapply the selection per named profile. Missing data must never render as zero.
+3. Show a local event card from allowlisted replay fields only. Identify its time and recorded state explicitly. During a gap keep history separate from current readings. Never dispatch or share data.
+4. Keep the dry-run button legend and wiring conflicts visible alongside the starter workflow. Hardware programming remains a separate deliberate step.
+
+Live read-only check on LIVE 5.0.205.33738, manifest 13468618, pilot role: 97 of 97 samples contained gear, speed, radar altitude, hydrogen, quantum fuel, shields, annunciators and a quantum block. Standard altitude was absent in all samples. 191 actions were advertised. No actions were invoked. Presence of a block does not establish populated navigation coordinates, a guaranteed cadence or successful control.
