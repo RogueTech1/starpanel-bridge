@@ -68,7 +68,7 @@ For standalone boards, connect their USB ports under **Devices & controls**, cho
 
 ## Controls and tray operation
 
-StarPanel uses supported native game API actions only, with no input emulation. Each explicit press can request one currently advertised action. Maintained-switch snapshots are diagnostic only and never trigger automatic reconciliation. Radar Pulse Repeat is the only timed action. It starts off and requires explicit opt-in. CIG recommends direct player input instead of timers. See [API behavior](API-ONLY.md). LIVE 4.10.3 is readout-only.
+StarPanel uses supported native game API actions only, with no input emulation. Each explicit press can request one currently advertised action. Maintained-switch snapshots are diagnostic only and never trigger automatic reconciliation. Radar ping requires one explicit player press per request. See [API behavior](API-ONLY.md). LIVE 4.10.3 is readout-only.
 
 Close the window to keep panels running. Click the tray icon to reopen it. Tray menu → **Start with Windows** enables automatic tray startup. Tray menu → **Quit** stops telemetry and releases serial ports. Reinstalling preserves designs; back up `%APPDATA%\StarCitizenHardwareBridge` before manually resetting app data.
 

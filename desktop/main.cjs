@@ -510,13 +510,28 @@ app.whenReady().then(async () => {
           mockWindow=new BrowserWindow({show:true,width:1024,height:768,title:'StarPanel isolated mock API test',webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}});
           await mockWindow.loadURL('http://127.0.0.1:'+mockServer.port+'/#invite='+mockServer.createInvite().invite);
           await new Promise(resolve=>setTimeout(resolve,3500));if(mockCalls.length)throw Error('Background tablet polling dispatched an action');
-          await mockWindow.webContents.executeJavaScript(`if(!document.getElementById('radarSchedule')||document.getElementById('pulseInterval').value!=='0')throw Error('Radar repeat must start off');const ping=document.querySelector('[data-action="v_invoke_ping"]');if(!ping||ping.disabled)throw Error('Explicit ping unavailable in mock');ping.click();`);
+          await mockWindow.webContents.executeJavaScript(`if(document.getElementById('radarSchedule')||document.getElementById('pulseInterval'))throw Error('Scheduled radar UI still present');const ping=document.querySelector('[data-action="v_invoke_ping"]');if(!ping||ping.disabled)throw Error('Explicit ping unavailable in mock');ping.click();`);
           await new Promise(resolve=>setTimeout(resolve,3500));if(mockCalls.length!==1||mockCalls[0].method!=='TriggerGameAction'||mockCalls[0].request.action_name!=='v_invoke_ping')throw Error('Explicit ping was missing, repeated or replaced');
-          await mockWindow.webContents.executeJavaScript(`document.getElementById('pulseInterval').value='3';document.getElementById('pulseInterval').dispatchEvent(new Event('change'));`);
-          await new Promise(resolve=>setTimeout(resolve,3600));if(mockCalls.length!==2||mockCalls[1].request.action_name!=='v_invoke_ping')throw Error('Opt-in radar did not make exactly one scheduled request');
-          await mockWindow.webContents.executeJavaScript(`document.getElementById('showInstruments').click();if(document.getElementById('pulseInterval').value!=='0')throw Error('Page change did not stop radar repeat');`);
-          await new Promise(resolve=>setTimeout(resolve,3600));if(mockCalls.length!==2)throw Error('Radar continued after page change');
-          result.directActionCheck={transport:'isolated mock',backgroundCalls:0,explicitPresses:1,requests:1,totalRequests:2,radarRepeat:{offByDefault:true,requests:1,stoppedOnPageChange:true}};
+          // Simulate old browser preferences and a held key across multiple poll cycles.
+          await mockWindow.webContents.executeJavaScript(`localStorage.setItem('pulseInterval','3');localStorage.setItem('radarRepeat','true');`);
+          await mockWindow.loadURL('http://127.0.0.1:'+mockServer.port+'/');
+          await new Promise(resolve=>setTimeout(resolve,900));
+          await mockWindow.webContents.executeJavaScript(`(()=>{
+            const button=document.querySelector('[data-action="v_invoke_ping"]');
+            if(!button||button.disabled)throw Error('Missing manual control after reload');
+            button.dispatchEvent(new PointerEvent('pointerdown'));
+            if(button.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',repeat:true,cancelable:true})))throw Error('Repeated activation allowed');
+          })()`);
+          await new Promise(resolve=>setTimeout(resolve,3500));
+          await mockWindow.webContents.executeJavaScript(`document.querySelector('[data-action="v_invoke_ping"]').dispatchEvent(new PointerEvent('pointerup'))`);
+          clearInterval(mockTimer);
+          mockBridge.panel.disconnect('Synthetic connection lost');
+          await new Promise(resolve=>setTimeout(resolve,900));
+          mockBridge.panel.actions=new Set(['v_invoke_ping']);
+          mockTimer=setInterval(()=>mockBridge.receive(mockFrame),100);
+          await new Promise(resolve=>setTimeout(resolve,3500));
+          if(mockCalls.length!==1)throw Error('Hold, release or reconnect dispatched a game request');
+          result.directActionCheck={transport:'isolated mock',backgroundCalls:0,explicitPresses:1,requests:1,noScheduledControl:true,reconnectChecked:true};
         }finally{clearInterval(mockTimer);mockServer?.stop();mockWindow?.destroy();}
         if (result.ack.ok || result.before.stale || result.after.values.gear !== 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED' || result.cards !== 8) throw Error(JSON.stringify(result));
         win.show(); win.close();

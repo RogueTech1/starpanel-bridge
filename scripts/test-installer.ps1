@@ -63,7 +63,7 @@ $taskDesignHash=(Get-FileHash -LiteralPath $taskDesigns).Hash
 Install-TestBuild $taskInstaller $taskVersion
 foreach($guide in @('SECURITY.md','docs/QUICKSTART.md')){
  $text=Get-Content -Raw -LiteralPath (Join-Path $taskInstall "resources/$guide")
- if($text -notmatch 'diagnostic only' -or $text -notmatch 'Radar Pulse Repeat' -or $text -notmatch 'no input emulation'){throw "Outdated installed guide $guide"}
+ if($text -notmatch 'diagnostic only' -or $text -notmatch 'Radar ping requires one explicit player press' -or $text -notmatch 'no input emulation'){throw "Outdated installed guide $guide"}
 }
 & (Join-Path $PSScriptRoot 'smoke-desktop.ps1') -Executable (Join-Path $taskInstall 'StarPanel Bridge.exe')
 $smokeReport=Get-Content (Join-Path $taskRoot 'validation/packaged/desktop-smoke.json') -Raw|ConvertFrom-Json

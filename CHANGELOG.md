@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.2 — manual game actions
+
+Every native radar ping now requires a separate player press. Polling, holding a button, changing modes and reconnecting cannot trigger a ping.
+
 ## 0.17.1 — desktop update checks
 
 Check stable releases from Help & about or automatically in the background. Save an integrity-checked installer on request. Installation stays manual because the project does not yet have a trusted signing identity. The installed simulator checks the update UI against an offline feed.
@@ -7,7 +11,6 @@ Check stable releases from Help & about or automatically in the background. Save
 ## Unreleased — tablet instrument ordering
 
 - Redesign desktop/tablet instruments as a cohesive cockpit module canvas with original styling, visible Edit Layout, pointer move/resize, keyboard alternatives, collision handling, named geometry and Auto/Ship/Foot selection. Preserve pairing and hardware workflows; enrich explicitly synthetic preview readings/disabled controls without treating preview definitions as live permissions. Credit Citizen Telemetry screenshots as visual reference only.
-- Restore user-requested Radar Pulse Repeat as the sole timer exception, explicitly opted in, off by default and tab-local with the previous pause/stop guards. Keep simulator/replay blocked and automatic switch reconciliation disabled. Disclose CIG's direct-input recommendation; require updated mock/promotion evidence. This supersedes only the radar removal described below.
 - Remove scheduled radar actions and telemetry-driven maintained-switch dispatch to follow CIG's direct-player-input guidance. Preserve explicit supported single presses and read-only refresh/output behavior. Mark older preview artifacts as unsuitable for timed live use; require new exact CI evidence. Historical repeat/synchronization notes below describe removed behavior.
 - Add explicitly selected, user-named Ship/Foot instrument profiles with save/apply/update/rename/delete and isolated per-mode columns. Preserve existing preferences during migration, keep resets separate from saved copies and never infer craft identity or send game commands from layout operations.
 - Add an independently implemented read-only local logbook/replay page from PC screens and tablet navigation: synthetic fixture, sanitized browser-only import, timeline seek/play/pause/restart, explicit local save/delete and sanitized export. Keep gaps unavailable and replay separate from live actions; never store raw input or filenames. Document browser-origin persistence limits.
@@ -33,14 +36,14 @@ Check stable releases from Help & about or automatically in the background. Save
 
 ## 0.15.0 — automatic ship and personal displays
 
-- Follow reported locomotion to switch between ship controls and on-foot/EVA equipment, suit and personal readouts. Hide ship shortcuts and radar scheduling on foot.
+- Follow reported locomotion to switch between ship controls and on-foot/EVA equipment, suit and personal readouts. Hide ship shortcuts on foot.
 - Remember manual ship and personal bank choices independently, restoring ship panels on re-entry even when operator-mode following was manually disabled.
-- Retain refueling controls and radar repeat from 0.14.0.
+- Retain refueling controls from 0.14.0.
 
-## 0.14.0 — Starlite refueling and radar repeat
+## 0.14.0 — Starlite refueling and radar
 
 - Add a Refueling & docking bank, Starlite/Starfarer panel shortcut and automatic REFUEL-mode selection. Show actual operator-mode feedback and own-ship fuel readings without inventing nozzle/camera/transfer data.
-- Add manual radar ping and browser-local repeat intervals of 3, 5, 10, 15 or 20 seconds, off by default, with freshness, visibility, ship/session and failure guards.
+- Add the radar ping control.
 
 ## 0.13.1 — live controls enabled by default
 

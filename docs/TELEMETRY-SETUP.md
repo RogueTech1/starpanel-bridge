@@ -121,7 +121,7 @@ Current StarPanel supports the LIVE 5 profile, passphrase transport, and runtime
 
 CIG now publishes the [Telemetry API guide](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/), [generated API reference](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/), SDK downloads, and [StarDeck](https://developers.robertsspaceindustries.com/resources/streamdeck/), its open-source Stream Deck reference implementation. The documentation package identifies itself as SDK **5.0.4** for game release 5.0.0. CIG documents `TelemetryStream`, `ListTriggerableActions`, and `TriggerGameAction`, default 20 Hz streaming, and context-dependent frame sections; it does not validate this PC's game listener, ship fields, hardware, or actions.
 
-CIG instructs applications to initiate an action from an actual player button press, **not in a loop or on a timer**, because actions are heavily rate-limited. StarPanel keeps all native actions explicit except the already-disclosed Radar Pulse Repeat exception: it remains opt-in, off by default, tab-local/foreground, guarded and stopped on page exit; it is not described as CIG-approved. Never enable it for simulator, replay, or spectator paths, which cannot send game actions.
+CIG instructs applications to initiate an action from an actual player button press, **not in a loop or on a timer**, because actions are heavily rate-limited. StarPanel requires explicit player input for each native action. Simulator, replay and spectator paths cannot send game actions.
 
 ## Tablet interface
 

@@ -36,7 +36,7 @@ footer{display:flex;justify-content:space-between;gap:12px;font-size:7px;letter-
 @media(max-width:480px){.control-banks{grid-template-columns:1fr}.control-bank+ .control-bank{border-left:0;border-top:1px solid var(--accent)}.cockpit-buttons{grid-template-columns:repeat(4,minmax(0,1fr))}.self-status-mfd{grid-template-columns:100px 1fr}.mfd-status-readings{grid-template-columns:1fr 1fr}.instrument-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-control .control-label{font-size:12px}.deck-reading .reading-value{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-.radar-schedule{display:flex;align-items:center;gap:8px;font-size:9px;color:var(--muted);letter-spacing:.08em;margin-left:auto}.radar-schedule select{font-size:10px;max-width:160px}.radar-schedule>span{color:var(--good);min-width:64px;font-size:8px}@media(max-width:700px){.toolbar{flex-wrap:wrap}.radar-schedule{order:3;width:100%;margin-left:0}}
+@media(max-width:700px){.toolbar{flex-wrap:wrap}}
 
 .bank-caption{margin:0;font-size:9px;line-height:1.5;color:var(--muted);letter-spacing:.05em}
 

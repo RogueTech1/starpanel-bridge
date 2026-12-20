@@ -8,7 +8,7 @@ A landing-gear panel button may call an advertised deploy, retract or toggle API
 
 ## Configure inputs
 
-Use current advertised actions in **I/O Reference** or the designer's suggestions. Each explicit momentary button/tablet/PC press may request one supported action. Automatic retries, queued macros and telemetry-driven position reconciliation are not supported. Maintained-switch snapshots are read-only diagnostics. The sole scheduling exception is user-requested, off-by-default [radar repeat](REFUELING.md#manual-radar-pulse-and-opt-in-repeat). [CIG's SDK guidance](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/#game-actions) recommends direct player input rather than timers; the exception is documented, not represented as official approval. Read-only polling and output animation remain separate.
+Use current advertised actions in **I/O Reference** or the designer's suggestions. Each explicit momentary button/tablet/PC press may request one supported action. No game-action timers, automatic retries, queued macros or telemetry-driven position reconciliation are supported. Maintained-switch snapshots are retained as read-only diagnostics; they cannot initiate requests. This follows [CIG's SDK guidance](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/#game-actions). Read-only polling and output animation remain separate from action dispatch.
 
 ## Upgrade existing mappings
 

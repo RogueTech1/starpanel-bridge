@@ -1,6 +1,8 @@
 # StarPanel Bridge
 
-**Controls** · Radar repeat starts off. CIG recommends direct input instead of timers. See [scope and limitations](docs/API-ONLY.md) before enabling it.
+StarPanel Bridge is an unofficial, independent Star Citizen companion project. It is not affiliated with, sponsored by, or endorsed by Cloud Imperium Games or Roberts Space Industries. Third-party names and marks belong to their respective owners.
+
+[Official RSI fan guidance](https://support.robertsspaceindustries.com/hc/en-us/articles/360006895793-Star-Citizen-Fankit-and-Fandom-FAQ) · [CIG developer guidance](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/#acceptable-use) · [Manual controls](docs/API-ONLY.md)
 
 A Star Citizen companion for an interactive tablet cockpit, second-monitor instruments and customizable Arduino/ESP32 cockpit panels. Game controls use supported native telemetry API calls—never emulated keyboard, mouse or controller input.
 
@@ -47,4 +49,4 @@ Contributors: use [develop / release branch flow](docs/BRANCHING.md), [developme
 
 Inspired by [DCSBIOSKit](https://dcsbioskit.com/), [DCS-BIOS](https://github.com/DCS-Skunkworks/dcs-bios), [Citizen Telemetry by sammgelfond](https://github.com/sammgelfond/citizen-telemetry), [Tablet Deck by nodiecode](https://nodiecode.github.io/tablet-deck/) and [BORT](https://github.com/charliefoxtwo/Bort). Community API research also credits Sokren. Interfaces are independently implemented; upstream code/assets are not copied without applicable permission. Preserve [third-party credits and licenses](THIRD-PARTY-NOTICES.md).
 
-[Privacy and repository audit](docs/PRIVACY-AUDIT.md) · [Synthetic data and safe reuse](docs/DATA-REUSE.md) · [License](LICENSE). Do not post app settings, pairing keys, passphrases or unredacted game captures. Independent fan project; not affiliated with Cloud Imperium Games or upstream projects.
+[Privacy and repository audit](docs/PRIVACY-AUDIT.md) · [Synthetic data and safe reuse](docs/DATA-REUSE.md) · [License](LICENSE). Do not post app settings, pairing keys, passphrases or unredacted game captures.
