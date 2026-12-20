@@ -61,3 +61,49 @@ export function widgetReading(spec,snapshot){
   if(!Number.isFinite(max)||max<=0||raw<0||raw>max)return missing;
   return {text:Math.round(raw/max*100)+'%',fraction:raw/max};
 }
+
+export const mfdPresets={
+ flight:['Flight / landing','flight','fuel','systems','power'],
+ scm:['SCM','flight','systems','power','navigation'],
+ scan:['Scan','systems','flight','power'],
+ quantum:['NAV / quantum','navigation','fuel','systems','power'],
+ combat:['Combat / turret','power','systems','weapons'],
+ mining:['Mining','systems','power','flight','fuel'],
+ salvage:['Salvage','systems','flight','power','vitals'],
+ engineer:['Engineering','power','systems','fuel','flight']
+};
+export function presetSettings(id){
+ const preset=mfdPresets[id],settings=instrumentPreferences();
+ if(!preset)return settings;
+ const order=preset.slice(1);
+ settings.order.ship=instrumentOrder('ship',order);
+ settings.hidden.ship=settings.order.ship.filter(key=>!order.includes(key));
+ settings.widgets.ship=({flight:['gear','radar'],scm:['shield'],scan:['radar'],combat:['shield'],mining:['shield']})[id]||[];
+ return settings;
+}
+// Opt-in following never selects Combat from SCM, a weapon list or a generic seat.
+export function suggestedMfd(snapshot){
+ if(snapshot.stale||!snapshot.ship||!['pilot','crew','turret'].includes(snapshot.context))return null;
+ const value=path=>snapshot.fields.find(f=>f.path===path)?.value;
+ if(['QUANTUM_TRAVEL_STATE_ALIGNING','QUANTUM_TRAVEL_STATE_TRAVELING'].includes(value('vehicle.state.quantum_travel.state')))return 'quantum';
+ const operator=value('actor.state.operator_mode');
+ const explicit=({ACTOR_OPERATOR_MODE_MINING:'mining',ACTOR_OPERATOR_MODE_SALVAGE:'salvage',ACTOR_OPERATOR_MODE_SCANNING:'scan',ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION:'quantum'})[operator];
+ if(explicit)return explicit;
+ if(snapshot.context==='turret')return 'combat';
+ if(operator&&!['ACTOR_OPERATOR_MODE_FLIGHT','ACTOR_OPERATOR_MODE_INACTIVE'].includes(operator))return null;
+ const master=value('vehicle.state.master_mode.mode');
+ if(master==='VEHICLE_MASTER_MODE_SCM')return 'scm';
+ if(master==='VEHICLE_MASTER_MODE_NAVIGATION')return 'quantum';
+ if(master&&master!=='VEHICLE_MASTER_MODE_STEALTH')return null;
+ return snapshot.context==='crew'?'engineer':'flight';
+}
+export function mfdFollower(){
+ let previous='',since=0;
+ return (snapshot,now,enabled)=>{
+   const next=enabled?suggestedMfd(snapshot):null;
+   if(!next){previous='';return null;}
+   const key=JSON.stringify([snapshot.session,snapshot.ship,snapshot.context,next]);
+   if(previous!==key){previous=key;since=now;return null;}
+   return now-since>=750?next:null;
+ };
+}

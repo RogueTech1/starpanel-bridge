@@ -76,7 +76,7 @@ An unavailable panel falls back to a populated one. Controls remain API-advertis
 - Control-bank readouts show additional received subsystem state. Warning annunciators appear when reported active.
 - Missing fields do not produce placeholder instruments. Zero and false remain valid readings. Independently arriving telemetry sections expire after two seconds.
 
-Health/oxygen/hunger/thirst gauges require a received positive maximum; reviewed normalized hydrogen/shield/hull fields use their documented scale. Other quantities, including quantum fuel, retain raw values. Desktop hover text shows raw values. No capacities or percentage scales are invented.
+Health/oxygen/hunger/thirst gauges require a received positive maximum; reviewed normalized hydrogen/shield/hull fields use their documented scale. The tablet also shows documented 0–1 quantum fuel values as percentages. Desktop hover text shows raw values. No capacities or percentage scales are invented.
 
 Manufacturer themes follow the reported ship: RSI, Origin, Anvil, Aegis, Drake, Crusader, MISC, Mirai, ARGO, Consolidated Outland, Aopoa, Banu, Gatac, Esperia, Vanduul, Tumbril, Greycat and Kruger. Unknown manufacturers use the neutral palette. These are original manufacturer-inspired palettes/icons, not official cockpit artwork or MFD video feeds. All palettes use dark cockpit screens with manufacturer accents. The HUD uses angular control panels, colored PWR/WPN/THR/SHLD buttons, prominent Flight Ready/Quantum controls, MFD page markers and a self-status screen. Its wireframe is a generic labeled schematic, not an accurate ship model or per-component damage map. Gauges use only received values. Header shortcuts expose supported ATC, map, door and night-vision API actions.
 
@@ -129,3 +129,16 @@ Use **Hit alerts** next to the theme selector to enable or disable a short amber
 A fresh transition from nominal or off to minor or major HIT is required. The bridge compares adjacent vehicle samples up to 500 ms apart. Only a single clear face loss of at least 0.001 of maximum can indicate a side. Bubble shields, ambiguous losses and missing face data give a neutral notice. Missing HIT, an unknown seat or a lost stream cannot establish a hit. A sustained indicator is not repeated. A short burst may coalesce between tablet polls.
 
 See the SDK [incoming projectile indicator](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehicleannunciator/), [annunciator states](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/enums/vehicleannunciator-annunciatorstate/) and [shield-face order](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehicleshields/). Verified with synthetic events only. The live seated sample established subsystem presence, not an impact or shield configuration.
+
+### MFD starters
+
+In **Instruments → MFD**, start with **My layout** or select an editable preset. Each preset has a separate browser copy. Customize its groups, pin widgets, edit the grid or save a named profile. My layout and Foot settings remain separate.
+
+- **Flight / landing** emphasizes speed, heading, gear and radar altitude. Radar altitude and altitude are separate measurements.
+- **SCM** emphasizes flight, system status and power. SCM alone never selects Combat.
+- **Scan** presents mode and ship readings. Use Cockpit for a single manual ping when advertised. No contacts are inferred.
+- **NAV / quantum** uses reported phase, destination, progress and fuel only where available. No route or ETA is synthesized.
+- **Combat / turret** is read-only. Hull, warnings, weapon summaries and shield faces depend on reported fields.
+- **Mining**, **Salvage** and **Engineering** organize ship systems. They make no assumptions about ore, tools, beams or cargo.
+
+Select Follow station with Auto view and automatic cockpit banks to enable presentation changes. A stable context must persist for at least 750 ms. Active quantum takes priority over explicit work modes, then a known turret seat, master mode and seat default. Unknown and stale contexts do not choose a new preset. Choose any specific preset to pin it. Editing suspends automatic selection. See the [design references and acceptance checks](BUILD-SPEC.md).

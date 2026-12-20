@@ -1,6 +1,6 @@
 # Cockpit instrument canvas (development branch)
 
-StarPanel's desktop telemetry screens and tablet **Instruments** share an original modular cockpit presentation: flight readings, fuel, power/shields/hull, weapons and personal vitals. It uses received fields only. The speed display leads the flight module, ratios use known maxima/scales, and missing subsystems do not become invented instruments. Quantum fuel remains a raw reading, not an assumed percentage.
+StarPanel's desktop telemetry screens and tablet **Instruments** share an original modular cockpit presentation: flight readings, fuel, power/shields/hull, weapons and personal vitals. It uses received fields only. The speed display leads the flight module, ratios use known maxima/scales, and missing subsystems do not become invented instruments. The SDK defines quantum fuel as a fraction. The tablet shows valid 0–1 readings as percentages.
 
 The visual reference was [Citizen Telemetry's dashboard previews](https://github.com/sammgelfond/citizen-telemetry#dashboard-preview), specifically its dense system clusters, title-bar editing and readable instrument hierarchy. StarPanel's palette, CSS, geometry model, renderer and editor are independently implemented. No upstream code, imagery, ship silhouettes, fonts or other assets are copied or bundled. See [credits](../THIRD-PARTY-NOTICES.md).
 

@@ -10,6 +10,7 @@ export const SCREEN_GROUPS=[
  {id:'environment',label:'Suit & environment',domain:'foot',match:/^actor\.environment\./},
  {id:'location',label:'Location & mission',domain:'both',match:/^actor\.state\.(location|tracked_contract|crime_stat)/,exclude:/\.id$|contract_id|revision|ends_at/},
  {id:'personal',label:'Personal state',domain:'foot',match:/^actor\.state\.(locomotion|operator_mode|crew_role)$/},
+ {id:'systems',label:'Mode & warnings',domain:'ship',match:/^actor\.state\.operator_mode$|^vehicle\.state\.(annunciators\.|master_mode\.mode$)/},
  {id:'performance',label:'Game performance',domain:'both',match:/^game\.debug\./,exclude:/shard/,optional:true}
 ];
 export function instrumentFields(group){if(group.id!=='flight')return group.fields;const priority=['speed','heading','altitude','radar_altitude','vertical_speed_indicator','gear'];return [...group.fields].sort((a,b)=>{const rank=path=>{const i=priority.indexOf(path.split('.').at(-1));return i<0?99:i;};return rank(a.path)-rank(b.path);});}

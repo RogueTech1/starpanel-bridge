@@ -65,7 +65,7 @@ export class Bridge extends EventEmitter {
         t += 0.1;
         this.receive({vehicle: {state: {class_name:'STARPANEL_SIMULATOR',health:0.96,shields:{level:0.84},power:{powerplants:true,engines:true,shield_generators:true,weapons:false},lights_enabled: this.demoLights, flight: {
           state: {gear: this.demoGear ? 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED' : 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED'},
-          instruments: {speed: Math.round(120 + 40 * Math.sin(t)), altitude: Math.round(800 + 50 * Math.sin(t / 3)), radar_altitude: 120,heading:128,vertical_speed_indicator:-2.4,hydrogen_fuel:0.68,quantum_fuel:1234}
+          instruments: {speed: Math.round(120 + 40 * Math.sin(t)), altitude: Math.round(800 + 50 * Math.sin(t / 3)), radar_altitude: 120,heading:128,vertical_speed_indicator:-2.4,hydrogen_fuel:0.68,quantum_fuel:0.42}
         }}}, weapons:{weapons:[{name:'Simulator weapon A',ready_to_fire:true},{name:'Simulator weapon B',ready_to_fire:Math.sin(t)>0}],countermeasures:[{type:'COUNTERMEASURE_TYPE_DECOY',amount:32},{type:'COUNTERMEASURE_TYPE_NOISE',amount:3}]}, actor: {state:{locomotion:'ACTOR_LOCOMOTION_STATE_SEATED',crew_role:'ACTOR_CREW_ROLE_PILOT',operator_mode:'ACTOR_OPERATOR_MODE_FLIGHT'},vitals: {health: {current: 100,max:100}, oxygen: {current: 85,max:100},hunger:{current:76,max:100},thirst:{current:65,max:100}}}});
       }, 100);
       void this.refreshActions();

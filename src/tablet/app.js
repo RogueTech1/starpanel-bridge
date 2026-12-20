@@ -1,5 +1,5 @@
 import {SCREEN_GROUPS,screenGroups,instrumentFields} from './display-model.js';
-import {instrumentPreferences,moveInstrument,widgets,widgetReading} from './tablet-layout.js';
+import {instrumentPreferences,moveInstrument,widgets,widgetReading,mfdPresets,presetSettings,mfdFollower} from './tablet-layout.js';
 import {mountAlerts} from './alert-ui.js';
 import {mountLayoutLibrary} from './layout-library-ui.js';
 import {createGridEditor} from './grid-ui.js';
@@ -62,7 +62,38 @@ viewSelect.onchange=()=>{requestedInstrumentView=viewSelect.value;localStorage.s
 const instrumentFull=el('button','Fullscreen');instrumentFull.type='button';instrumentFull.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('commandToast').textContent='Fullscreen is unavailable in this browser.';}};instrumentToolbar.append(instrumentFull);
 const instrumentSource=el('span',undefined,'instrument-source');instrumentToolbar.append(instrumentSource);document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('dashboard-fullscreen',!!document.fullscreenElement);instrumentFull.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';});
 const gridEditor=createGridEditor({root:$('flight'),toolbar:instrumentToolbar,getSaved:()=>instrumentSettings.grid[instrumentMode()],getColumns:()=>instrumentSettings.modeColumns[instrumentMode()],onSave:layout=>{instrumentSettings.grid[instrumentMode()]={...instrumentSettings.grid[instrumentMode()],...layout};saveInstruments();},onReset:()=>{instrumentSettings.grid[instrumentMode()]={};saveInstruments();instrumentSignature='';render();}});
-function saveInstruments(){localStorage.setItem('spTabletInstruments',JSON.stringify(instrumentSettings));}
+// Keep the existing layout and editable preset copies in separate browser slots.
+const baselineKey='spTabletInstruments';
+let slot='',mfdChoice=localStorage.getItem('spMfdChoice')||'';
+if(mfdChoice!=='auto'&&!Object.hasOwn(mfdPresets,mfdChoice))mfdChoice='';
+const followMfd=mfdFollower(),mfdLabel=el('label','MFD '),mfdSelect=el('select');
+mfdSelect.id='mfdPreset';
+for(const [id,title] of [['','My layout'],['auto','Follow station'],...Object.entries(mfdPresets).map(([key,v])=>[key,v[0]])]){
+ const option=el('option',title);option.value=id;mfdSelect.append(option);
+}
+mfdSelect.value=mfdChoice;mfdLabel.append(mfdSelect);instrumentToolbar.insertBefore(mfdLabel,instrumentSource);
+const storageKey=()=>slot?'spMfdLayout:'+slot:baselineKey;
+function saveInstruments(){localStorage.setItem(storageKey(),JSON.stringify(instrumentSettings));}
+function loadMfd(next){
+ if(slot===next)return;
+ gridEditor.stop();slot=next;
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(storageKey())||'null');}catch{}
+ instrumentSettings=saved?instrumentPreferences(saved):presetSettings(slot);
+ instrumentDomain='';instrumentSignature='';
+}
+mfdSelect.onchange=()=>{
+ mfdChoice=mfdSelect.value;localStorage.setItem('spMfdChoice',mfdChoice);
+ if(mfdChoice!=='auto')loadMfd(mfdChoice);
+ render();
+};
+function syncMfd(){
+ const ship=instrumentMode()==='ship';
+ mfdLabel.hidden=!ship;
+ const auto=followMfd(state,performance.now(),ship&&!gridEditor.editing&&mfdChoice==='auto'&&requestedInstrumentView==='auto'&&cockpitAutomatic);
+ if(!ship)loadMfd('');
+ else if(mfdChoice!=='auto')loadMfd(mfdChoice);
+ else if(auto)loadMfd(auto);
+}
 const pinned=el('section',undefined,'pinned-widgets');
 pinned.setAttribute('aria-label','Pinned instruments');
 $('flight').before(pinned);
@@ -76,6 +107,14 @@ function drawWidgets(domain){
      const meter=el('progress');meter.max=1;meter.value=reading.fraction;meter.setAttribute('aria-label',spec.label);card.append(meter);
    }
    cards.push(card);
+ }
+ if(domain==='ship'&&slot==='combat'&&!state.stale){
+   const faces=value('vehicle.state.shields.faces');
+   const names=Array.isArray(faces)?({1:['Bubble'],2:['Front','Rear'],4:['Front','Rear','Left','Right']})[faces.length]:null;
+   if(names)names.forEach((name,i)=>{
+     const level=faces[i];if(!Number.isFinite(level)||level<0||level>1)return;
+     const card=el('article');card.append(el('small',name+' shield'),el('strong',Math.round(level*100)+'%'));cards.push(card);
+   });
  }
  pinned.replaceChildren(...cards);
  pinned.hidden=!cards.length;
@@ -114,13 +153,13 @@ function instrumentOptions(){
   }list.append(row);
  }
  const reset=el('button',`Reset ${domain==='ship'?'Ship':'Foot'} layout`);reset.type='button';reset.id='resetInstrumentLayout';
- reset.onclick=()=>{const defaults=instrumentPreferences();instrumentSettings.widgets[domain]=[];instrumentSettings.order[domain]=defaults.order[domain];instrumentSettings.hidden[domain]=defaults.hidden[domain];instrumentSettings.grid[domain]={};saveInstruments();instrumentDomain='';instrumentSignature='';render();$('resetInstrumentLayout').focus();$('commandToast').textContent='Current layout reset. Other mode unchanged.';};root.append(reset);
+ reset.onclick=()=>{const defaults=instrumentPreferences();const base=slot?presetSettings(slot):defaults;instrumentSettings.widgets[domain]=base.widgets[domain];instrumentSettings.order[domain]=base.order[domain];instrumentSettings.hidden[domain]=base.hidden[domain];instrumentSettings.grid[domain]={};saveInstruments();instrumentDomain='';instrumentSignature='';render();$('resetInstrumentLayout').focus();$('commandToast').textContent='Current layout reset. Other mode unchanged.';};root.append(reset);
 }
 function renderInstruments(){
  instrumentOptions();const domain=instrumentMode(),groups=screenGroups(state,domain,instrumentSettings.hidden[domain]).sort((a,b)=>instrumentSettings.order[domain].indexOf(a.id)-instrumentSettings.order[domain].indexOf(b.id));
  const signature=JSON.stringify([domain,state.stale,instrumentSettings.modeColumns[domain],groups.map(g=>[g.id,g.fields.map(f=>[f.path,gaugeFraction(f,state.fields)!==null,typeof f.value])])]),root=$('flight');root.dataset.page='instruments';root.dataset.columns=instrumentSettings.modeColumns[domain];
  if(signature!==instrumentSignature){instrumentSignature=signature;root.replaceChildren();for(const group of groups){const section=el('section',undefined,'tablet-instrument-group');section.dataset.instrumentGroup=group.id;section.dataset.gridCard=group.id;section.append(el('h2',group.label));const grid=el('div',undefined,'tablet-instrument-grid');populateReadouts(grid,instrumentFields(group),100);section.append(grid);root.append(section);}if(!groups.length)root.append(el('p',state.stale?'Signal lost. Waiting for fresh telemetry.':'No populated readings in your selected groups. Customize instruments above.','notice'));gridEditor.sync(domain,groups.map(g=>g.id));}
- instrumentSource.textContent=state.stale?'Signal lost':state.demo?'SIMULATOR · synthetic readings':'Received telemetry';
+ instrumentSource.textContent=(state.stale?'Signal lost':state.demo?'SIMULATOR · synthetic readings':'Received telemetry')+(slot?' · '+mfdPresets[slot][0]:'');
  for(const node of root.querySelectorAll('[data-readout]')){const field=state.fields.find(f=>f.path===node.dataset.readout),ratio=gaugeFraction(field,state.fields);node.querySelector('.reading-value').textContent=field.path.endsWith('location.hierarchy')?locationText(field.value):ratio!==null?Math.round(ratio*100)+'%':clean(field.value)+(field.unit?' '+field.unit:'');if(typeof field.value==='boolean')node.dataset.lamp=field.value?'on':'off';const meter=node.querySelector('progress');if(meter)meter.value=ratio??0;}
 }
 function chooseTabletPage(page){tabletPage=page;document.body.dataset.tabletPage=page;gridEditor.stop();instrumentToolbar.hidden=page!=='instruments';cockpitSignature='';instrumentSignature='';$('showCockpit').setAttribute('aria-pressed',String(page==='cockpit'));$('showInstruments').setAttribute('aria-pressed',String(page==='instruments'));$('instrumentOptions').classList.toggle('hidden',page!=='instruments');render();}
@@ -132,7 +171,7 @@ function populateReadouts(target,fields,limit=8){for(const f of fields.slice(0,l
 let quickSignature='';
 function renderQuickActions(){const foot=['on-foot','eva'].includes(state.context),quickNames=foot?['mobiglas','pc_pit_inventory','toggle_flashlight','toggleEquipHelmet']:['v_atc_request','v_starmap','v_toggle_all_doors','v_light_amplification_toggle','v_invoke_ping'],actions=state.actions.filter(a=>quickNames.includes(a.name)),refuelShip=!foot&&/MISC_(Starlite|Starfarer)/i.test(state.ship||'')&&state.actions.some(a=>a.name==='v_set_refuel_mode'),signature=actions.map(a=>a.name).join('|')+'|'+refuelShip+'|'+foot;if(signature===quickSignature)return;quickSignature=signature;$('quickActions').replaceChildren(...actions.map(a=>{const button=cockpitButton(a);button.className='cockpit-control quick-control';return button;}));if(refuelShip){const open=el('button',undefined,'cockpit-control quick-control');open.title='Open the refueling panel without sending a game command';open.append(icon('fuel'),el('strong','REFUEL PANEL','control-label'));open.onclick=()=>{bankIds[0]='refuel';bankPages[0]=0;cockpitAutomatic=false;saveCockpit();cockpitSignature='';renderStation();};$('quickActions').append(open);}}
 function selfStatus(){const fields=state.fields.filter(f=>f.value!==null&&/^(vehicle\.state\.(health|shields\.level|flight\.instruments\.hydrogen_fuel)|actor\.vitals\.oxygen\.current)$/.test(f.path));if(!fields.length)return null;const frame=el('div',undefined,'self-status-mfd');const drawing=el('div',undefined,'ship-schematic');const svg=icon('flight');svg.querySelector('path').setAttribute('d','M12 1L8 8 3 12 1 19 8 17 10 23 12 21 14 23 16 17 23 19 21 12 16 8 12 1M12 1v20M8 8l2 9h4l2-9M3 12l7 5M21 12l-7 5M3 19l5-6M21 19l-5-6');drawing.append(svg,el('small','SHIP SCHEMATIC'));frame.append(drawing);const readings=el('div',undefined,'mfd-status-readings');populateReadouts(readings,fields,4);frame.append(readings);return frame;}
-function renderStation(){followDisplayDomain();if(tabletPage==='instruments')drawWidgets(instrumentMode());else pinned.hidden=true;$('quickActions').classList.toggle('hidden',tabletPage==='instruments');if(tabletPage==='instruments'){renderInstruments();return;}$('flight').dataset.page='cockpit';$('flight').classList.remove('instrument-canvas','editing-layout');renderQuickActions();
+function renderStation(){followDisplayDomain();syncMfd();if(tabletPage==='instruments')drawWidgets(instrumentMode());else pinned.hidden=true;$('quickActions').classList.toggle('hidden',tabletPage==='instruments');if(tabletPage==='instruments'){renderInstruments();return;}$('flight').dataset.page='cockpit';$('flight').classList.remove('instrument-canvas','editing-layout');renderQuickActions();
  const panels=availablePanels(state.context==='unknown'&&displayDomain==='foot'?{...state,context:'on-foot'}:state);
  const change=stationChange(state,cockpitAutomatic,cockpitMode);if(change){bankIds=change.banks;bankPages=[0,0];cockpitMode=change.mode;}
  const metrics=fieldsMatching(['on-foot','eva'].includes(state.context)?/^actor\.vitals\.(health|oxygen|hunger|thirst)\.current$|^actor\.vitals\.heart_rate$|^actor\.environment\.(external_temperature|breathable_atmosphere)$/:/^vehicle\.state\.flight\.instruments\.(speed|altitude|radar_altitude|hydrogen_fuel|quantum_fuel)$|^vehicle\.state\.(health|shields\.level)$|^actor\.vitals\.oxygen\.current$/);

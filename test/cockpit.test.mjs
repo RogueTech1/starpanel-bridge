@@ -18,7 +18,7 @@ test('cockpit button indicators use real feedback, keep false, and do not invent
 test('cockpit gauges require a real maximum or a reviewed normalized field; location presentation excludes object identifiers',()=>{
  const health={path:'actor.vitals.health.current',value:40};assert.equal(gaugeFraction(health,[health]),null);assert.equal(gaugeFraction(health,[health,{path:'actor.vitals.health.max',value:80}]),.5);
  assert.equal(gaugeFraction({...health,value:0},[health,{path:'actor.vitals.health.max',value:80}]),0);assert.equal(gaugeFraction(health,[{path:'actor.vitals.health.max',value:0}]),null);
- assert.equal(gaugeFraction({path:'vehicle.state.shields.level',value:.6},[]),.6);assert.equal(gaugeFraction({path:'vehicle.state.flight.instruments.quantum_fuel',value:.6},[]),null);
+ assert.equal(gaugeFraction({path:'vehicle.state.shields.level',value:.6},[]),.6);assert.equal(gaugeFraction({path:'vehicle.state.flight.instruments.quantum_fuel',value:.6},[]),.6);
  assert.equal(locationText([{display_name:'Example system',id:'private-id'},{name:'Example station'},{id:'never-display'}]),'Example system / Example station');
 });
 

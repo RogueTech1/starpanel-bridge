@@ -37,7 +37,7 @@ group('vehicle.state.flight.state.',[
 group('vehicle.state.flight.instruments.',[
  ['speed','Flight speed','Flight instrument speed reported by the game.','m/s'],
  ['hydrogen_fuel','Hydrogen fuel','Reported hydrogen fuel fraction; some ships do not supply it.'],
- ['quantum_fuel','Quantum fuel','Reported quantum fuel value. Availability/presence differs by build; do not invent a missing value.'],
+ ['quantum_fuel','Quantum fuel','SDK 5.0 quantum fuel level, 0 empty to 1 full. Omitted if there is no capacity.'],
  ['g_meter.current','Current G-force','Current G-meter reading.','G'],
  ['g_meter.max','Peak G-force','Recorded peak G-meter reading, not the ship or pilot G limit.','G'],
  ['boost.engaged','Boost engaged','Reports whether thruster boost is engaged.'],
