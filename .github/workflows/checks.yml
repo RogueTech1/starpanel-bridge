@@ -1,9 +1,9 @@
 name: Checks and Windows installer
 on:
   push:
-    branches: [main, develop, 'release/**']
+    branches: [main, develop]
   pull_request:
-    branches: [main, develop, 'release/**']
+    branches: [main, develop]
   workflow_dispatch:
 permissions:
   contents: read

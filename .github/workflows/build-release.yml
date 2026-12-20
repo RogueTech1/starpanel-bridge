@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Successful canonical main or release branch build run ID
+        description: Successful canonical main build run ID
         required: true
       version:
         description: Package version to promote (without v)
@@ -13,6 +13,7 @@ permissions:
   actions: read
 jobs:
   promote:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -27,7 +28,7 @@ jobs:
         run: |
           [[ "$BUILD_RUN" =~ ^[0-9]+$ ]] || exit 1
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > run.json
-          node -e 'const r=require("./run.json");if(r.path!==".github/workflows/checks.yml"||!(r.head_branch==="main"||/^release\/\d+\.\d+$/.test(r.head_branch))||r.event==="pull_request"||r.conclusion!=="success"||r.head_repository.full_name!==process.env.GITHUB_REPOSITORY)throw Error("Requires successful canonical main or release branch build")'
+          node --input-type=module -e 'import {eligibleBuild} from "./scripts/release-origin.mjs"; import fs from "node:fs"; if(!eligibleBuild(JSON.parse(fs.readFileSync("run.json")),process.env.GITHUB_REPOSITORY))throw Error("Requires a successful canonical main build")'
       - uses: actions/download-artifact@v4
         with:
           name: StarPanel-Bridge-Windows

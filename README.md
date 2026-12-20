@@ -43,7 +43,7 @@ Actual checked app, synthetic telemetry. [Screenshot provenance](docs/images/pro
 
 [Documentation index](docs/README.md) · [PC workbench](docs/PC-INTERFACE.md) · [Programming guide](docs/PROGRAMMING.md) · [AI board-programming skill](docs/AI-ASSISTANT.md)
 
-Contributors: use [develop / release branch flow](docs/BRANCHING.md), [development setup](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md) and [canonical CI/CD](docs/CI-CD.md). [Contributing](CONTRIBUTING.md) explains board validation and review expectations.
+Contributors: use [develop → main flow](docs/BRANCHING.md), [development setup](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md) and [canonical CI/CD](docs/CI-CD.md). [Contributing](CONTRIBUTING.md) explains board validation and review expectations.
 
 ## Credits and privacy
 

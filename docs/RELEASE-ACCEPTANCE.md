@@ -4,7 +4,7 @@ Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/C
 
 **Direct-input correction gate** · Use 0.17.2 or later for manual-only controls. The public 0.17.0 and 0.17.1 preview predate this correction. Require zero background calls, one request per explicit supported ping and no requests on reconnect. CI uses an isolated mock transport.
 
-This is a working acceptance record. A passing software or simulator check does not establish physical hardware or live-game acceptance. Ongoing work targets develop; only an exact green, release-ready develop commit may move to release/0.17. Main is left unchanged during development. Keep this checklist current at green CI checkpoints.
+This is a working acceptance record. A passing software or simulator check does not establish physical hardware or live-game acceptance. Ongoing work targets develop; only an exact green, release-ready develop commit may move to main. Main is left unchanged during development. Keep this checklist current at green CI checkpoints.
 
 | Requirement | Current state | Acceptance / evidence | Next action or blocker |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ This is a working acceptance record. A passing software or simulator check does 
 - Runtime preparation fix: [7a96c0d](https://github.com/RogueTech1/starpanel-bridge/commit/7a96c0d97a1e87d654177684b548421b445e8515). [Run 50461321028](https://github.com/RogueTech1/starpanel-bridge/actions/runs/50461321028) passed tests, app smoke and all 17 firmware compilations. Packaging built the EXE but failed because electron-builder attempted implicit CI publishing. The develop fix explicitly uses --publish never; no credentials were supplied and nothing was published.
 - Branch workflow checkpoint: [750c29d](https://github.com/RogueTech1/starpanel-bridge/commit/750c29d). Develop is the active integration branch. Release creation/promotion waits for green evidence on the exact candidate.
 - Local expanded verification: 74 maintained tests plus source Electron smoke cover guided starters, tablet Instruments customization, read-only screens, native API guards and synthetic stream replay. Screenshots and logs remain ignored locally; the canonical run uploads simulator evidence.
-- Pending gate: obtain a green canonical develop run, download and verify its EXE/checksums/build evidence and installed lifecycle results, audit this checklist, then cut/promote the checked candidate to release/0.17 and verify its new run. Record the exact SHAs, run and artifact links in the next evidence checkpoint. No release is currently claimed published.
+- Manual-only candidate [1b990c4](https://github.com/RogueTech1/starpanel-bridge/commit/1b990c4) passed [develop CI](https://github.com/RogueTech1/starpanel-bridge/actions/runs/50588732957) and advanced to [main CI](https://github.com/RogueTech1/starpanel-bridge/actions/runs/50590233364). The versioned branch was retired. Older branch references below are historical.
 
 ## Overnight self-audit rules
 
