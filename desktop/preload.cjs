@@ -1,5 +1,6 @@
 const {contextBridge, ipcRenderer} = require('electron');
 contextBridge.exposeInMainWorld('bridge', {
+  update:action=>ipcRenderer.invoke('desktop-update',action),
   guidedPreview:request=>ipcRenderer.invoke('guided-preview',request),
   openDisplay:view=>ipcRenderer.invoke('open-display',view),
   hardware:()=>ipcRenderer.invoke('hardware'),help:key=>ipcRenderer.invoke('help',key),enableTelemetry:()=>ipcRenderer.invoke('enable-telemetry'),

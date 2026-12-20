@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.1 — desktop update checks
+
+Check stable releases from Help & about or automatically in the background. Save an integrity-checked installer on request. Installation stays manual because the project does not yet have a trusted signing identity. The installed simulator checks the update UI against an offline feed.
+
 ## Unreleased — tablet instrument ordering
 
 - Redesign desktop/tablet instruments as a cohesive cockpit module canvas with original styling, visible Edit Layout, pointer move/resize, keyboard alternatives, collision handling, named geometry and Auto/Ship/Foot selection. Preserve pairing and hardware workflows; enrich explicitly synthetic preview readings/disabled controls without treating preview definitions as live permissions. Credit Citizen Telemetry screenshots as visual reference only.

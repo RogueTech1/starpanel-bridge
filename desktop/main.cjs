@@ -134,6 +134,7 @@ app.whenReady().then(async () => {
   win.on('close', event => {if (!quitting) {event.preventDefault(); win.hide();}});
   win.setMenuBarVisibility(false);
   win.webContents.on('will-navigate', event => event.preventDefault());
+  require('./update-ipc.cjs')({app,ipcMain,win,shell,smoke});
   win.loadFile(path.join(__dirname, 'index.html'));
   ipcMain.handle('snapshot', () => ({...bridge.status(), raw: bridge.panel.frame, logs,apiEndpoint:localEndpoint(settings.telemetryPort??2942),
     gameProfile:settings.gameProfile??'5.0',tablet:{...tablet?.status(),enabled:settings.tabletEnabled===true},observation:bridge.observation(),gamePassphraseSaved:Boolean(gamePassphrase),flash:flashState,
@@ -325,6 +326,13 @@ app.whenReady().then(async () => {
       try {
         win.webContents.on('console-message', event => {if (/Error|Uncaught/.test(event.message)) errors.push(event.message);});
         const result = await win.webContents.executeJavaScript(`(async () => {
+          document.querySelector('[data-tab="about"]').click();
+          const check=document.getElementById('checkUpdates');
+          if(!check.getClientRects().length)throw Error('Update check inaccessible');
+          await check.onclick();
+          if(!document.getElementById('updateStatus').textContent.startsWith('Up to date')||
+             !document.getElementById('saveUpdate').hidden)throw Error('Update smoke failed');
+          document.querySelector('[data-tab="home"]').click();
           await window.bridge.mode(true);
           await new Promise(resolve => setTimeout(resolve, 700));
           for(const [id,title]of [['home','Overview'],['game','Game connection'],['tablet','Tablet cockpit'],['screens','Telemetry screens'],['panels','Devices & controls'],['raw','Diagnostics']]){document.querySelector('nav [data-tab="'+id+'"]').click();if(document.querySelectorAll('.tab:not(.hidden)').length!==1||document.getElementById(id).classList.contains('hidden')||document.getElementById('pageTitle').textContent!==title||document.querySelectorAll('nav [aria-current="page"]').length!==1)throw Error('Workbench navigation failed: '+id);}

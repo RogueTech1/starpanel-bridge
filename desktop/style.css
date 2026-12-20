@@ -26,3 +26,9 @@ body{min-width:860px}.sidebar{position:fixed;inset:0 auto 0 0;width:218px;backgr
 #appNotice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:-8px}#gameProfileResult,#tabletResult{color:#b7e2d4}.sidebar .nav-group{margin-bottom:15px}.row select{max-width:100%}
 /* Match the original StarPanel instrument palette without changing workbench routes. */
 body{background:#091016;color:#e0eaf0}.sidebar{background:#0d1821;border-color:#29404f}.app-header{background:#101c25;border-color:#29404f}.workspace article,.overview-stat,.task-card{border-color:#29404f;background:#101c25}.app-header h1{font-weight:650;letter-spacing:.01em}.eyebrow,.section-heading,.nav-label{font-family:'Cascadia Code','Consolas',monospace;letter-spacing:.09em}.value strong,.overview-stat strong{font-variant-numeric:tabular-nums}.sidebar nav button{min-height:44px}.task-card:focus-visible{outline:2px solid #64dfc5;outline-offset:3px}
+
+.update-card {border:1px solid #346477;border-radius:12px;background:#0c222e;padding:18px;margin-bottom:20px}
+.update-card button {min-height:44px;margin:4px}
+.update-card [hidden],#updateBadge[hidden] {display:none}
+#updateBody {white-space:pre-wrap;overflow-wrap:anywhere;max-height:16rem;overflow:auto}
+#updateStatus {color:#80f3db}

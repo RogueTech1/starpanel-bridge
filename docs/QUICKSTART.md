@@ -6,6 +6,14 @@ Use Windows 10/11 x64, a supported Star Citizen build with its local telemetry s
 
 The installer bundles firmware and programming tools. Obtain it from [official project releases](https://github.com/RogueTech1/starpanel-bridge/releases/latest). Install under your Windows user, then open StarPanel Bridge from the Start menu or desktop shortcut.
 
+## Update StarPanel
+
+Starting with 0.17.1, open **Help & about → Check for updates**. The desktop also checks public GitHub Releases shortly after launch and every six hours while running. No GitHub login is required. Earlier versions need a manual download from [Releases](https://github.com/RogueTech1/starpanel-bridge/releases).
+
+Review the notes, then choose **Download unsigned installer**. The app checks the exact release asset, size and SHA-256 and reveals it in a new folder under Downloads. If verification fails, retry later. Do not run a partial download. The checksum cannot verify publisher identity. Keep Windows security protections enabled.
+
+Save panel edits, finish any firmware upload, back up your designs and quit StarPanel from the tray before manually running Setup. The updater never runs the file, restarts the app or changes your settings. Cross-version upgrades still need validation.
+
 ## Connect the game
 
 For manual commands, PTU `user.cfg` settings, listener checks and rollback, keep a copy of [Enable and verify game telemetry](TELEMETRY-SETUP.md). The [SC Telemetry Deck research](SC-TELEMETRY-DECK.md) distinguishes existing LIVE data from newer PTU definitions.
