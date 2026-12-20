@@ -32,3 +32,5 @@
 ## Research archive
 
 These dated references are background, not the first-run guide: [community API research](COMMUNITY-API-RESEARCH.md), [SC Telemetry Deck research](SC-TELEMETRY-DECK.md), [tablet panel references](TABLET-PANEL-RESEARCH.md). Use the current setup section in TELEMETRY-SETUP.md for installation.
+
+See the [tablet and panel build specification](BUILD-SPEC.md) for supported behavior, remaining gaps and acceptance checks.
