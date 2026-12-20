@@ -70,6 +70,29 @@ $smokeReport=Get-Content (Join-Path $taskRoot 'validation/packaged/desktop-smoke
 if($smokeReport.updaterUiVersion -ne $taskVersion){throw 'Missing installed updater UI evidence'}
 Assert-PreservedProfile
 Install-TestBuild $taskInstaller $taskVersion
+# Check the actual interactive installer path. Silent Setup intentionally skips relaunch.
+# The seeded profile selects Simulator, and the runner has no user hardware or game.
+$entry=Join-Path $taskInstall 'StarPanel Bridge.exe'
+$interactive=Start-Process -FilePath $taskInstaller -WindowStyle Hidden -PassThru
+$deadline=(Get-Date).AddSeconds(120)
+do {
+ Start-Sleep -Milliseconds 500
+ $opened=@(Get-Process -Name 'StarPanel Bridge' -ErrorAction SilentlyContinue | Where-Object {
+   $_.Path -eq $entry -and $_.MainWindowHandle -ne 0 -and $_.StartTime -ge $interactive.StartTime
+ })
+} while(!$opened.Count -and (Get-Date) -lt $deadline)
+if($opened.Count -ne 1){throw 'Interactive Setup did not reopen the installed window'}
+if(!$interactive.WaitForExit(30000) -or $interactive.ExitCode -ne 0){throw 'Interactive Setup failed'}
+$opened[0].Refresh()
+if($opened[0].HasExited){throw 'Relaunched window closed unexpectedly'}
+# End only the newly launched test instance on this disposable runner.
+$opened[0].Kill($true)
+$opened[0].WaitForExit()
+$saved=Get-Content $taskSettings -Raw|ConvertFrom-Json
+if(!$saved.demo -or $saved.ciPreservationMarker -ne 'synthetic-settings'){throw 'Lost simulator settings after launch'}
+# First normal startup adds random pairing keys. Keep them private and check the new hash on uninstall.
+$taskHash=(Get-FileHash -LiteralPath $taskSettings).Hash
+Assert-PreservedProfile
 $taskUninstaller=Join-Path $taskInstall 'Uninstall StarPanel Bridge.exe'
 if(!(Test-Path -LiteralPath $taskUninstaller)){throw 'Uninstaller missing'}
 # NSIS normally launches a temporary child: its parent exit is not uninstall success.
@@ -93,6 +116,6 @@ Assert-PreservedProfile
  silentInstall=$true;sameVersionReinstall=$true;settingsPreserved=$true;silentUninstall=$true
  crossVersionUpgradeTested=$true;upgradeFrom='0.17.0';upgradeTo=$taskVersion;baselineSha256=$baselineHash
  baselineLaunch=$true;designsPreserved=$true;offlineGuidesChecked=$true;updaterUiSmoke=$true
- customDirectoryValidated=$false;uninstallMode='controlled-temp-copy'
+ interactiveRelaunch=$true;customDirectoryValidated=$false;uninstallMode='controlled-temp-copy'
 }|ConvertTo-Json|Set-Content (Join-Path $taskRoot 'validation/installer-lifecycle.json')
 Write-Host 'CI installer lifecycle passed.'

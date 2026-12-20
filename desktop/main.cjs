@@ -5,7 +5,7 @@ const os = require('node:os');
 const {randomBytes} = require('node:crypto');
 const base = path.resolve(__dirname, '..');
 let win, bridge, schema, Game, loadSchema, Bridge, NetworkPanels, network, catalog, ports, validateProfile, compileProfile, flashFirmware, logs = [];
-let smokeActionCalls=0;
+let smokeActionCalls=0,programming=0;
 let flashing=false, flashState={busy:false,log:[]},BOARDS,isAvr,ensureUniqueSlaveAddress,flashAvr,flashMaster,BIOS_FIELDS,localEndpoint;
 const smoke = process.argv.includes('--smoke-test');
 const liveCheck = process.argv.includes('--live-check');
@@ -134,7 +134,7 @@ app.whenReady().then(async () => {
   win.on('close', event => {if (!quitting) {event.preventDefault(); win.hide();}});
   win.setMenuBarVisibility(false);
   win.webContents.on('will-navigate', event => event.preventDefault());
-  require('./update-ipc.cjs')({app,ipcMain,win,shell,smoke,blocked:()=>flashing});
+  require('./update-ipc.cjs')({app,ipcMain,win,shell,dialog,smoke,blocked:()=>flashing||flashState.busy||programming>0});
   win.loadFile(path.join(__dirname, 'index.html'));
   ipcMain.handle('snapshot', () => ({...bridge.status(), raw: bridge.panel.frame, logs,apiEndpoint:localEndpoint(settings.telemetryPort??2942),
     gameProfile:settings.gameProfile??'5.0',tablet:{...tablet?.status(),enabled:settings.tabletEnabled===true},observation:bridge.observation(),gamePassphraseSaved:Boolean(gamePassphrase),flash:flashState,
@@ -197,6 +197,8 @@ app.whenReady().then(async () => {
     panels=panels.filter(old=>old.id!==p.id);panels.push(clean);fs.writeFileSync(panelsPath,JSON.stringify(panels,null,2));return clean;
   });
   ipcMain.handle('program-panel',async(_event,id,port,wifi)=>{
+    programming++;
+    try{
     if(flashing)throw Error('Wait for firmware upload to finish');
     const p=panels.find(p=>p.id===id);if(!p)throw Error('Save the panel first');
     validateProfile(p,new Set(catalog(schema).map(f=>f.path)));
@@ -211,6 +213,7 @@ app.whenReady().then(async () => {
     const result=await bridge.program(port,compiled.device);
     bridge.panel.config=compiled.config;fs.writeFileSync(configPath,JSON.stringify(compiled.config,null,2));
     return result;
+    }finally{programming--;}
   });
   ipcMain.handle('flash',async(_event,port,profile,confirmed)=>{
     if(confirmed!==true)throw Error('Confirm that replacing the board program is intended');
@@ -341,6 +344,10 @@ app.whenReady().then(async () => {
           if(download.textContent!=='Retry download')throw Error('Cancel failed');
           await download.onclick();
           if(document.getElementById('revealUpdate').hidden||!document.getElementById('updateStatus').textContent.startsWith('Ready'))throw Error('Update retry failed');
+          if(document.getElementById('finishUpdate').hidden)throw Error('Restart handoff unavailable');
+          document.getElementById('laterUpdate').click();
+          if(document.getElementById('finishUpdate').hidden||!document.getElementById('updateStatus').textContent.includes('Later'))throw Error('Deferral failed');
+          if(!(await window.bridge.update('prepare')).error)throw Error('Smoke allowed real handoff');
           if((await window.bridge.update('install')).error===undefined)throw Error('Unexpected installation route');
           document.querySelector('[data-tab="home"]').click();
           await window.bridge.mode(true);

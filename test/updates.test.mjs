@@ -76,3 +76,24 @@ test('truncation and cancel clean partial staging, retry reports progress',async
   assert.equal(progress.at(-1),bytes.length);
   await updates.verifyFile(file,candidate);
 });
+test('restart handoff recovers staged file, waits for consent and checks board activity twice',async t=>{
+  const folder=await temp(t),win={webContents:{mainFrame:{}}};
+  const event={sender:win.webContents,senderFrame:win.webContents.mainFrame};
+  let invoke,answer=0,quit=0,reveals=0,busy=false,startUpload=false,downloads=0;
+  t.mock.method(globalThis,'fetch',async url=>{
+    if(url.startsWith('https://api.github.com/'))return Response.json([release()]);
+    downloads++;return new Response(bytes);
+  });
+  const boot=()=>register({win,app:{getVersion:()=>'1.0.0',getPath:()=>folder,quit:()=>quit++},
+    ipcMain:{handle:(_,fn)=>invoke=fn},blocked:()=>busy,
+    dialog:{showMessageBox:async()=>{busy=startUpload;return {response:answer};}},
+    shell:{showItemInFolder:()=>reveals++}});
+  boot();await invoke(event,'check');await invoke(event,'download');
+  boot();assert.equal((await invoke(event,'check')).saved,true);
+  assert.equal(downloads,1);assert.equal(reveals,0);
+  busy=true;assert.ok((await invoke(event,'prepare')).error);assert.equal(reveals,0);
+  busy=false;assert.ok((await invoke(event,'prepare')).deferred);
+  answer=1;startUpload=true;assert.ok((await invoke(event,'prepare')).error);
+  assert.equal(quit,0);
+  busy=startUpload=false;await invoke(event,'prepare');assert.equal(quit,1);
+});

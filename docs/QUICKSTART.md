@@ -10,9 +10,15 @@ The installer bundles firmware and programming tools. Obtain it from [official p
 
 Starting with 0.17.1, open **Help & about → Check for updates**. The desktop also checks public GitHub Releases shortly after launch and every six hours while running. No GitHub login is required. Earlier versions need a manual download from [Releases](https://github.com/RogueTech1/starpanel-bridge/releases).
 
-Review the notes, then choose **Download unsigned installer**. In 0.17.4, watch the progress bar or choose **Cancel** and retry. StarPanel stages the file under its per-user data folder in updates. **Ready** means its size and SHA-256 match GitHub. Choose **Show installer in folder** to recheck it and open Explorer. Earlier versions save to Downloads. If verification fails, retry later. Do not run a partial download. The checksum cannot verify publisher identity. Keep Windows security protections enabled.
+Review the notes, then choose **Download unsigned installer**. From 0.17.4, watch the progress bar or choose **Cancel** and retry. StarPanel stages the file under its per-user data folder in updates. **Ready** means its size and SHA-256 match GitHub. Choose **Show installer in folder** to recheck it and open Explorer. Earlier versions save to Downloads. If verification fails, retry later. Do not run a partial download. The checksum cannot verify publisher identity. Keep Windows security protections enabled.
 
 Save panel edits, finish any firmware upload, back up your designs and quit StarPanel from the tray before manually running Setup. The updater never runs the file, restarts the app or changes your settings. Windows CI checks upgrades from 0.17.0 at the default per-user location using synthetic profile files.
+
+### Finish an update from 0.17.5
+
+Enable **Download stable updates in the background** to stage future stable releases while working. Otherwise choose Download yourself. **Later** keeps the bridge running. After reopening the app, check again to recover a matching staged installer.
+
+Save your work and finish board transfers. Choose **Prepare to restart**. Check that Explorer shows the expected installer before confirming **Quit StarPanel**. Panels will disconnect. Open the highlighted Setup file yourself after StarPanel exits. Interactive Setup from 0.17.5 reopens the app on success. If you cancel Setup, reopen your existing app from Start. There is no silent install, automatic rollback or signing guarantee.
 
 ## Connect the game
 

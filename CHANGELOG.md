@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.5 — development
+
+Opt into background downloads, defer the update or prepare to restart. Manual interactive Setup reopens StarPanel. Signing and automatic execution remain disabled.
+
 ## 0.17.4 — development
 
 Track, cancel and retry stable downloads in Help & about. Recheck staged installers before a manual Explorer handoff. No automatic installation or restart.
