@@ -1,3 +1,4 @@
+import {localPreferenceId} from './tablet-layout.js';
 import {layoutLibrary,saveLayout,applyLayout,renameLayout} from './named-layouts.js';
 const selected={ship:'',foot:''},messages={ship:'',foot:''};
 export function mountLayoutLibrary(root,domain,getSettings,onApply){
@@ -14,7 +15,7 @@ export function mountLayoutLibrary(root,domain,getSettings,onApply){
  function action(id,text,requires,fn){const button=make('button',text);button.type='button';button.id=id;if(requires)button.dataset.requiresSelection='true';button.onclick=()=>{try{fn();}catch(error){messages[domain]=error.name==='QuotaExceededError'?'Browser storage is full. Delete an unused layout.':error.message;status.textContent=messages[domain];}};buttons.append(button);}
  function say(text){messages[domain]=text;status.textContent=text;}
  select.onchange=()=>{selected[domain]=select.value;refresh();say('Selection only. Choose Apply to use this layout.');};
- action('saveNamedLayout','Save new layout',false,()=>{const id=crypto.randomUUID();store(saveLayout(profiles,{id,name:name.value,domain},getSettings()));selected[domain]=id;refresh();say('Current mode saved as a new layout.');});
+ action('saveNamedLayout','Save new layout',false,()=>{const id=localPreferenceId();store(saveLayout(profiles,{id,name:name.value,domain},getSettings()));selected[domain]=id;refresh();say('Current mode saved as a new layout.');});
  action('applyNamedLayout','Apply selected',true,()=>{const profile=current();selected[domain]=profile.id;messages[domain]='Layout applied to this mode only.';onApply(applyLayout(getSettings(),profile,domain));document.getElementById('namedLayoutSelect').focus();});
  action('updateNamedLayout','Update selected from current',true,()=>{const profile=current();store(saveLayout(profiles,profile,getSettings()));refresh();say('Saved layout updated from current instruments. Other layouts unchanged.');});
  action('renameNamedLayout','Rename selected',true,()=>{store(renameLayout(profiles,current().id,name.value));refresh();say('Saved layout renamed. Current instruments unchanged.');});

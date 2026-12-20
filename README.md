@@ -1,6 +1,6 @@
 # StarPanel Bridge
 
-**Preview scope:** earlier unsigned 0.17 artifacts (including the preserved c56492f installer/demo) lack the latest simulator and maintained-switch protections. Develop keeps switch reports read-only and restores user-requested, off-by-default radar repeat as the sole timer exception. CIG recommends direct-input actions instead of timers; see [scope and limitations](docs/API-ONLY.md). Require the new exact green candidate before packaged acceptance.
+**Controls** · Radar repeat starts off. CIG recommends direct input instead of timers. See [scope and limitations](docs/API-ONLY.md) before enabling it.
 
 A Star Citizen companion for an interactive tablet cockpit, second-monitor instruments and customizable Arduino/ESP32 cockpit panels. Game controls use supported native telemetry API calls—never emulated keyboard, mouse or controller input.
 
@@ -8,7 +8,7 @@ Project lead: RogueTech1. AI-assisted development and build work: ChatGPT (GPT/C
 
 ## Get started
 
-**0.17 is a release candidate.** The older published installer may not support current LIVE authentication. Evaluate a successful 0.17 build using the candidate link below; publication is a separate review step.
+**[Download StarPanel Bridge for Windows](https://github.com/RogueTech1/starpanel-bridge/releases/latest)** · Choose the Setup EXE. The installer is unsigned. For LIVE passphrase support use 0.17.0 or newer. Start in **Simulator** to explore without a game or board.
 
 | I want to… | Start here |
 | --- | --- |

@@ -1,5 +1,7 @@
 # Tablet cockpit interface
 
+**First flight** · Open Instruments, choose Ship or Foot, then Edit Layout. Arrange the cards and save a named layout. Configure local alerts for the readings you care about. Layouts and alerts stay in this browser at this address. Changing browser or bridge address can show a different set of preferences.
+
 StarPanel 0.17 provides an adaptive tablet cockpit/personal interface in the installed Windows tray app. It combines live game information with two independently paged touch-control banks. The complete I/O lookup, raw telemetry and diagnostics remain in the desktop app. There are no developer/reference tabs in Tablet mode.
 
 ![Tablet Instruments in Simulator mode](images/tablet-instruments.png)

@@ -1,3 +1,4 @@
+import {localPreferenceId} from './tablet-layout.js';
 import {ALERT_METRICS,alertPreferences,evaluateAlerts} from './alerts.js';
 
 export function mountAlerts(before) {
@@ -26,7 +27,7 @@ export function mountAlerts(before) {
     const remove=make('button','Remove');remove.type='button';remove.setAttribute('aria-label',`Remove ${item.label} alert`);remove.onclick=()=>{rules=rules.filter(r=>r.id!==rule.id);save();renderRules();add.focus();update(lastSnapshot);};
     row.append(label,reading,remove);list.append(row);
   }add.disabled=rules.length>=8;}
-  form.onsubmit=event=>{event.preventDefault();if(!form.reportValidity())return;const rule={id:crypto.randomUUID(),metric:metric.value,operator:operator.value,threshold:Number(threshold.value),enabled:true};if(!alertPreferences([rule]).length||rules.length>=8){error.textContent='Choose a valid threshold. Maximum eight rules.';return;}rules.push(rule);save();renderRules();update(lastSnapshot);};
+  form.onsubmit=event=>{event.preventDefault();if(!form.reportValidity())return;const rule={id:localPreferenceId(),metric:metric.value,operator:operator.value,threshold:Number(threshold.value),enabled:true};if(!alertPreferences([rule]).length||rules.length>=8){error.textContent='Choose a valid threshold. Maximum eight rules.';return;}rules.push(rule);save();renderRules();update(lastSnapshot);};
   let lastSnapshot=null;
   function update(snapshot){lastSnapshot=snapshot;const results=evaluateAlerts(rules,snapshot),active=results.filter(r=>r.status==='active');
     // Announce state transitions, not every incoming numeric sample.

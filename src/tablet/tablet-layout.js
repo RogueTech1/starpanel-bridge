@@ -1,5 +1,10 @@
 import {SCREEN_GROUPS} from './display-model.js';
 import {cleanGrid} from './grid-model.js';
+// LAN HTTP may lack randomUUID. These local keys never authenticate a session.
+export function localPreferenceId(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+
 export function instrumentOrder(domain, saved = []) {
   const ids = SCREEN_GROUPS.filter(g => g.domain === domain || g.domain === 'both').map(g => g.id);
   // Append newly introduced groups without losing an older tablet's saved order.
