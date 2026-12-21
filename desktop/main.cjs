@@ -5,6 +5,13 @@ const os = require('node:os');
 const {randomBytes} = require('node:crypto');
 const base = path.resolve(__dirname, '..');
 let win, bridge, schema, Game, loadSchema, Bridge, NetworkPanels, network, catalog, ports, validateProfile, compileProfile, flashFirmware, logs = [];
+const {gameRunning,sourceMonitor}=require('./source-monitor.cjs');
+let sourceTimer,monitor;
+function selectSource(demo){
+  if(demo)monitor?.manualSimulator();
+  start(demo);
+  if(demo)void monitor?.poll();
+}
 let smokeActionCalls=0,programming=0;
 let flashing=false, flashState={busy:false,log:[]},BOARDS,isAvr,ensureUniqueSlaveAddress,flashAvr,flashMaster,BIOS_FIELDS,localEndpoint;
 const smoke = process.argv.includes('--smoke-test');
@@ -68,7 +75,7 @@ function updateTray() {
     {label: 'Open StarPanel Bridge', click: openWindow},
     {type: 'separator'},
     {label: 'Live game', type: 'radio', checked: !bridge.demo, click: () => start(false)},
-    {label: 'Simulator', type: 'radio', checked: bridge.demo, click: () => start(true)},
+    {label: 'Simulator', type: 'radio', checked: bridge.demo, click: () => selectSource(true)},
     {type: 'separator'},
     {label: 'Start with Windows', type: 'checkbox', enabled: app.isPackaged && !smoke,
       checked: app.isPackaged && app.getLoginItemSettings().openAtLogin,
@@ -120,7 +127,19 @@ app.whenReady().then(async () => {
   const profile5=settings.gameProfile!=='4.10.3';
   const local = (profile5&&!smoke)?(app.isPackaged?path.join(process.resourcesPath,'schema/ptu.desc'):path.join(base,'schema/local.desc')): smoke ? (app.isPackaged ? path.join(process.resourcesPath,'schema/ptu.desc') : path.join(base,'schema/local.desc')) : (app.isPackaged ? path.join(process.resourcesPath, 'schema/telemetry.desc') : path.join(base, 'schema/live/sc_extrait.desc'));
   schema = loadSchema(fs.existsSync(local) ? local : path.join(base, 'vendor/sc-telemetry-deck/schema/sc_extrait.desc'));
-  start(smoke||!liveCheck&&(process.argv.includes('--demo') || settings.demo === true));
+  const forceDemo=smoke||process.argv.includes('--demo');
+  const automatic=!forceDemo&&!liveCheck&&process.platform==='win32';
+  // Resolve saved Simulator mode before opening ports so a running game gets no synthetic frames.
+  const alreadyPlaying=automatic&&settings.demo===true&&await gameRunning();
+  start(smoke||(!liveCheck&&(forceDemo||(settings.demo===true&&!alreadyPlaying))));
+  if(automatic){
+    monitor=sourceMonitor({
+      simulating:()=>bridge.demo,
+      blocked:()=>quitting||flashing||flashState.busy||programming>0,
+      switchLive:()=>start(false)
+    });
+    sourceTimer=setInterval(()=>void monitor.poll().catch(()=>log({time:new Date().toISOString(),message:'Automatic source switch failed. Choose Live game manually.'})),5000);
+  }
   await restartTablet();
   tray = new Tray(path.join(__dirname, 'assets/icon.ico'));
   tray.on('double-click', openWindow); tray.on('click', openWindow);
@@ -268,7 +287,7 @@ app.whenReady().then(async () => {
     clipboard.writeText(text);return 'Copied '+format+' to clipboard.';
   });
   ipcMain.handle('input-reference',()=>JSON.parse(fs.readFileSync(path.join(__dirname,'assets/input-reference.json'))));
-  ipcMain.handle('mode', (_event, demo) => {if (typeof demo !== 'boolean') throw Error('Invalid mode'); start(demo);});
+  ipcMain.handle('mode', (_event, demo) => {if (typeof demo !== 'boolean') throw Error('Invalid mode'); selectSource(demo);});
   ipcMain.handle('arm', (_event, enabled) => {if(flashing)throw Error('Controls are temporarily paused during firmware upload');if (typeof enabled !== 'boolean') throw Error('Invalid state');if(enabled&&bridge.demo)throw Error('Simulator is read-only');if(enabled&&!bridge.status().inputsSupported)throw Error('This game version exposes read-only telemetry');bridge.panel.allowActions = enabled;});
   ipcMain.handle('device', async (_event, port, attach, protocol = 'json') => {
     if(flashing)throw Error('Wait for firmware upload to finish');
@@ -634,5 +653,5 @@ app.whenReady().then(async () => {
     });
   }
 });
-app.on('before-quit', () => {quitting = true; ++networkGeneration; network?.stop();tablet?.stop();displayServer?.stop(); clearInterval(trayTimer); bridge?.stop(); tray?.destroy();});
+app.on('before-quit', () => {quitting = true; monitor?.stop();clearInterval(sourceTimer); ++networkGeneration; network?.stop();tablet?.stop();displayServer?.stop(); clearInterval(trayTimer); bridge?.stop(); tray?.destroy();});
 app.on('window-all-closed', () => {});

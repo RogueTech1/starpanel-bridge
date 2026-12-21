@@ -47,7 +47,7 @@ async function refresh() {
     const next=$('homeNextAction');next.dataset.go=s.demo||p.stale?'game':!s.tablet.listening?'tablet':'screens';next.textContent=s.demo?'Connect to live game ↗':p.stale?'Set up game connection ↗':!s.tablet.listening?'Connect a tablet ↗':'Open telemetry screen ↗';
     const ship=s.raw?.vehicle?.state?.class_name?.replaceAll('_',' ')||'No ship reported';
     $('status').textContent=s.demo?'Simulator running · Generated data; no game commands are sent.':p.stale?'Waiting for Star Citizen · Open Game connection to check your setup.':'Connected to Star Citizen · Live controls '+(s.allowActions?'on':'paused');
-    $('gameConnectionState').textContent=s.demo?'Simulator is selected. Choose Live game above to connect to Star Citizen.':p.stale?(p.error||'Waiting for telemetry. Check the game version and passphrase below.'):'Connected · Receiving fresh game telemetry.';
+    $('gameConnectionState').textContent=s.demo?'Simulator is selected. Choose Live game now or start Star Citizen for automatic detection.':p.stale?(p.error||'Waiting for telemetry. Check the game version and passphrase below.'):'Connected · Receiving fresh game telemetry.';
     $('gameConnectionState').classList.toggle('connected',!s.demo&&!p.stale);
     $('homeGameState').classList.toggle('positive',!s.demo&&!p.stale);$('homeControlState').classList.toggle('positive',s.allowActions&&s.inputsSupported);$('homeTabletState').classList.toggle('positive',s.tablet.listening);
     $('homeGameState').textContent=s.demo?'Simulator':p.stale?'Waiting for game':'Connected';

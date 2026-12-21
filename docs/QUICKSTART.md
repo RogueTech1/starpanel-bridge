@@ -1,5 +1,9 @@
 # Quick start
 
+**Automatic source selection** — On Windows, StarPanel checks for StarCitizen.exe at startup and every five seconds in Simulator. When the game starts, StarPanel selects **Live game** and waits for telemetry. If prompted, enter your game telemetry passphrase. Closing the game leaves Live selected so test readings never silently replace real data.
+
+To test while playing, explicitly select **Simulator**. It stays selected until StarPanel detects a game exit and another launch, or you restart StarPanel. Launching with `--demo` keeps that session in simulation unless you change sources manually.
+
 ## Before installation
 
 Use Windows 10/11 x64, a supported Star Citizen build with its local telemetry service, a tablet/second monitor or one of the exact [supported boards](HARDWARE.md). Physical boards also need a data-capable USB cable. Tablet and screen use does not require a board. First try **Simulator** in the app if the game is unavailable; simulator values are clearly labeled and never send game commands.

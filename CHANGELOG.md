@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.6 — development
+
+Windows now checks for Star Citizen before restoring Simulator and every five seconds during simulation. Detecting the game selects Live so simulated readings don't linger during play. Board programming defers the switch.
+
 ## 0.17.5 — development
 
 Opt into background downloads, defer the update or prepare to restart. Manual interactive Setup reopens StarPanel. Signing and automatic execution remain disabled.
